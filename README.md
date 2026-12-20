@@ -68,7 +68,7 @@ Saved changes go live on the website right away.
 | **Styling** | Tailwind CSS with shared UI classes (`.btn-primary`, `.input`, `.card`, …) in `globals.css` |
 | **Icons** | Lucide React |
 | **Fonts** | `Noto Naskh Arabic` (Urdu), `Inter` (English) |
-| **Storage** | JSON files (`src/data/articles.json`, `src/data/videos.json`) behind `src/lib/storage.ts` |
+| **Storage** | Upstash Redis when configured (live site); otherwise JSON files in `src/data/` (local development). Both behind `src/lib/storage.ts` |
 
 ---
 
@@ -102,6 +102,20 @@ npm run build
 # Start the production server
 npm run start
 ```
+
+### Deploying to Vercel
+
+Vercel does not let apps write files, so the live site keeps articles and videos in **Upstash Redis** (free tier). Locally, with no Redis settings, the files in `src/data/` are used as before.
+
+1. **Import the project:** in Vercel, choose **Add New → Project**, pick this GitHub repository and keep the detected Next.js settings. In **Settings → Git**, make sure the production branch is `master`.
+2. **Add storage:** in the project, open **Storage → Create / Connect Database → Upstash (Redis)**, create a free database and connect it to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. **Set environment variables** (**Settings → Environment Variables**):
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: the admin login for the live site. Use a new, strong password, not the one from development.
+   - `ADMIN_SESSION_SECRET`: a new long random string, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+   - Optional: `FREENEWSAPI_KEY`, `NEXT_PUBLIC_CONTACT_*`, and `NEXT_PUBLIC_SITE_URL` once you have your own domain (until then the Vercel address is used).
+4. **Redeploy** (Deployments → ⋯ → Redeploy) so the new settings take effect. After that, every push to `master` deploys automatically.
+
+If Redis is missing on Vercel, the public site still works but saving in the admin panel shows an error explaining what to add.
 
 ---
 

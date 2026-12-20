@@ -12,8 +12,16 @@ export const siteConfig = {
     "Shahid Ghazali TV brings verified national and international news, politics, business, sports, culture and analysis in Urdu and English.",
   descriptionUrdu:
     "شاہد غزالی ٹی وی: مصدقہ ملکی و بین الاقوامی خبریں، سیاست، معیشت، کھیل، ثقافت اور تجزیے، اردو اور انگریزی میں۔",
-  /** The public address of the site, used for links in the sitemap and link previews. */
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  /**
+   * The public address of the site, used for links in the sitemap and link previews.
+   * On Vercel it falls back to the project's production address when
+   * NEXT_PUBLIC_SITE_URL is not set (set it once you have your own domain).
+   */
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
   /**
    * Real contact details, set in .env.local. Anything left empty is not shown.
    * When all are empty, the contact page and its links are hidden.

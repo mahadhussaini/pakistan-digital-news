@@ -1,40 +1,81 @@
 import fs from "fs/promises";
 import path from "path";
+import { Redis } from "@upstash/redis";
 import { NewsArticle, VideoItem } from "@/types/news";
 
+/**
+ * Where articles and videos are kept.
+ *
+ * - Upstash Redis, when its connection settings are present. This is what
+ *   the live site on Vercel uses: Vercel does not let apps write files.
+ *   Adding Upstash from the Vercel Marketplace sets KV_REST_API_URL and
+ *   KV_REST_API_TOKEN; UPSTASH_REDIS_REST_URL / _TOKEN work too.
+ * - Otherwise, JSON files in src/data/ (local development).
+ *
+ * Each list is stored whole, as one JSON array.
+ */
+type ListName = "articles" | "videos";
+
 const DATA_DIR = path.join(process.cwd(), "src", "data");
-const ARTICLES_FILE = path.join(DATA_DIR, "articles.json");
-const VIDEOS_FILE = path.join(DATA_DIR, "videos.json");
+const REDIS_KEY_PREFIX = "sgtv:";
+
+let redisClient: Redis | null | undefined;
+
+function getRedis(): Redis | null {
+  if (redisClient !== undefined) return redisClient;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  redisClient = url && token ? new Redis({ url, token, cache: "no-store" }) : null;
+  return redisClient;
+}
 
 /**
  * Reads a list saved by the admin panel.
  *
- * There is no sample or fallback content: if nothing has been added yet
- * (or the file does not exist), this returns an empty list. A file that
- * exists but cannot be read is an error, so a later save never silently
- * overwrites real content.
+ * There is no sample or fallback content: if nothing has been added yet,
+ * this returns an empty list. Stored data that cannot be read is an error,
+ * so a later save never silently overwrites real content.
  */
-async function readList<T>(file: string): Promise<T[]> {
-  let data: string;
-  try {
-    data = await fs.readFile(file, "utf-8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
+async function readList<T>(name: ListName): Promise<T[]> {
+  const redis = getRedis();
+  let parsed: unknown;
+
+  if (redis) {
+    parsed = await redis.get(REDIS_KEY_PREFIX + name);
+    if (parsed === null) return [];
+  } else {
+    const file = path.join(DATA_DIR, `${name}.json`);
+    let data: string;
+    try {
+      data = await fs.readFile(file, "utf-8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+    if (!data.trim()) return [];
+    parsed = JSON.parse(data);
   }
 
-  if (!data.trim()) return [];
-  const parsed = JSON.parse(data);
   if (!Array.isArray(parsed)) {
-    throw new Error(`${file} must contain a JSON array`);
+    throw new Error(`Stored ${name} must be a JSON array`);
   }
-  return parsed;
+  return parsed as T[];
 }
 
-/** Saves a whole list. Throws if it cannot be written, so the admin sees an error instead of a false "saved". */
-async function writeList<T>(file: string, items: T[]): Promise<void> {
+/** Saves a whole list. Throws if it cannot be saved, so the admin sees an error instead of a false "saved". */
+async function writeList<T>(name: ListName, items: T[]): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    await redis.set(REDIS_KEY_PREFIX + name, items);
+    return;
+  }
+  if (process.env.VERCEL) {
+    throw new Error(
+      "Cannot save: Vercel does not allow writing files. Add Upstash Redis to the project (Vercel → Storage) and redeploy."
+    );
+  }
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(file, JSON.stringify(items, null, 2), "utf-8");
+  await fs.writeFile(path.join(DATA_DIR, `${name}.json`), JSON.stringify(items, null, 2), "utf-8");
 }
 
 // ---------------------------------------------------------------------------
@@ -43,7 +84,7 @@ async function writeList<T>(file: string, items: T[]): Promise<void> {
 
 /** Returns the articles added through the admin panel. */
 export function getStoredArticles(): Promise<NewsArticle[]> {
-  return readList<NewsArticle>(ARTICLES_FILE);
+  return readList<NewsArticle>("articles");
 }
 
 /** Creates a new article and saves it. */
@@ -70,7 +111,7 @@ export async function createStoredArticle(articleData: Omit<NewsArticle, "id"> &
   };
 
   articles.unshift(newArticle);
-  await writeList(ARTICLES_FILE, articles);
+  await writeList("articles", articles);
   return newArticle;
 }
 
@@ -88,7 +129,7 @@ export async function updateStoredArticle(id: string, updates: Partial<NewsArtic
   };
 
   articles[index] = updatedArticle;
-  await writeList(ARTICLES_FILE, articles);
+  await writeList("articles", articles);
   return updatedArticle;
 }
 
@@ -98,7 +139,7 @@ export async function deleteStoredArticle(id: string): Promise<boolean> {
   const filtered = articles.filter((a) => a.id !== id);
   if (filtered.length === articles.length) return false;
 
-  await writeList(ARTICLES_FILE, filtered);
+  await writeList("articles", filtered);
   return true;
 }
 
@@ -110,7 +151,7 @@ export type VideoFields = Pick<VideoItem, "youtubeId" | "title" | "titleUrdu" | 
 
 /** Returns the videos added through the admin panel. */
 export function getStoredVideos(): Promise<VideoItem[]> {
-  return readList<VideoItem>(VIDEOS_FILE);
+  return readList<VideoItem>("videos");
 }
 
 /** Creates a new video and saves it. */
@@ -122,7 +163,7 @@ export async function createStoredVideo(fields: VideoFields): Promise<VideoItem>
 
   const video: VideoItem = { ...fields, id, publishedAt: new Date(now).toISOString() };
   videos.unshift(video);
-  await writeList(VIDEOS_FILE, videos);
+  await writeList("videos", videos);
   return video;
 }
 
@@ -134,7 +175,7 @@ export async function updateStoredVideo(id: string, fields: VideoFields): Promis
 
   const updated: VideoItem = { ...videos[index], ...fields, id, updatedAt: new Date().toISOString() };
   videos[index] = updated;
-  await writeList(VIDEOS_FILE, videos);
+  await writeList("videos", videos);
   return updated;
 }
 
@@ -144,6 +185,6 @@ export async function deleteStoredVideo(id: string): Promise<boolean> {
   const filtered = videos.filter((v) => v.id !== id);
   if (filtered.length === videos.length) return false;
 
-  await writeList(VIDEOS_FILE, filtered);
+  await writeList("videos", filtered);
   return true;
 }

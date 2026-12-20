@@ -2,6 +2,9 @@ import { MetadataRoute } from "next";
 import { siteConfig, categoriesData, hasContactDetails } from "@/config/site";
 import { getAllArticles, getAllVideos } from "@/lib/content";
 
+// Built on each request so new articles and videos appear straight away.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, videos] = await Promise.all([getAllArticles(), getAllVideos()]);
 
