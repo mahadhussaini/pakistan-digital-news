@@ -1,36 +1,206 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shahid Ghazali TV | شاہد غزالی ٹی وی
 
-## Getting Started
+A bilingual (Urdu and English) news website with a simple admin panel, built with **Next.js 14 (App Router)**, **TypeScript (Strict Mode)**, and **Tailwind CSS**.
 
-First, run the development server:
+The site's name, Urdu name and logo letters are set in one place: `src/config/site.ts` (plus the `siteName` entries in `src/lib/i18n.ts` and the tab icon `src/app/icon.svg`).
+
+---
+
+## 🌟 Features
+
+### 1. Urdu first, English on demand
+- **Urdu is the default language** for the whole site and the admin panel (right-to-left layout, Noto Naskh Arabic font).
+- One **English / اردو** button in the header switches the language. The choice is saved in a cookie (`sgtv_lang`), so pages are rendered in the right language and direction on the server, with no flash of the wrong language.
+- All interface text lives in one dictionary: `src/lib/i18n.ts`.
+- If an article has no English text, English readers see the Urdu version instead of an empty page, and the other way round.
+
+### 2. Clean public website
+- **Header:** logo, search and language switch, plus a Videos link on larger screens.
+- **Menu on phones:** a ☰ button opens a side panel with every category, Videos, Search, From other sources and About. It closes with ✕, Escape, a tap outside, or by choosing a link. On computers the categories are linked from the footer.
+- **Home page:** newest story, latest news, the latest videos, and one row per category. Each block is hidden when it has nothing to show.
+- **Videos** (`/videos` and `/videos/[id]`): YouTube videos added in the admin panel. The video page shows the YouTube still image until the visitor presses play; only then is YouTube's player (the privacy-enhanced `youtube-nocookie.com` one) loaded.
+- **Category pages** (`/category/[slug]`), **article pages** (`/news/[slug]`) with WhatsApp share and copy-link, **search** (`/search`) and **about** pages.
+- **Contact page** (`/contact`): shows only the real details you set in `.env.local` (`NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_ADDRESS`). With none set, the page and its footer link are hidden. Set `NEXT_PUBLIC_SITE_URL` to your real web address for the sitemap and link previews.
+- SEO: per-language page titles, Open Graph tags, `NewsArticle` JSON-LD, `sitemap.xml` and `robots.txt`.
+
+### 3. News from other sources (RSS feeds and FreeNewsApi.io)
+- Stories from other Pakistani news sites appear automatically in a separate, clearly labelled **"دیگر ذرائع سے / From other sources"** section on the home page and on `/other-sources`. They never mix with your own articles, categories or search.
+- Only the **headline, a short summary (about 220 characters), the image and the source name** are shown. Each story links to the original website; full articles are never copied.
+- Readers see stories in the language they chose (Urdu feeds in Urdu, English feeds in English). Stories older than 3 days are dropped, and duplicates are removed.
+- Everything is fetched at most **once every 15 minutes** and cached; a feed that is down is simply skipped.
+- **Feeds** are listed in `src/config/sources.ts` (Urdu: BBC Urdu, Independent Urdu, Express, Jang, Aaj; English: Dawn, Express Tribune, Geo News, The News, Business Recorder). Add or remove feeds there.
+- **FreeNewsApi.io** is switched on by setting `FREENEWSAPI_KEY` in `.env.local` (free key: https://freenewsapi.io/user/register.php). It allows 5,000 requests a day and 2 per second; this app uses about 1,350 a day.
+- **Before going live:** FreeNewsApi.io's terms describe the service as being "for research, analysis and development purposes", and each publisher sets its own rules for using its RSS feed. Check these, and remove any source you may not use.
+
+### 4. Simple admin panel (`/admin`)
+The admin panel does two things: manage articles and manage videos. There is no dashboard and there are no publishing workflows.
+
+| Action | Where |
+|---|---|
+| **Read** – list, search and filter by category | `/admin/articles` |
+| **Create** – add a new article | `/admin/articles/create` |
+| **Update** – edit an article | `/admin/articles/[id]/edit` |
+| **Delete** – with a confirmation dialog | Delete button in the list |
+
+The article form has three short sections:
+1. **Basics:** category, image link, author name.
+2. **Urdu:** title (required), summary, full article.
+3. **English (optional):** title, summary, full article.
+
+The full article is plain text. Leave a blank line between paragraphs, start a line with `## ` for a subheading or `> ` for a quote (end a quote with `> — Name` for attribution). An image can be added with `![caption](https://…)`.
+
+Saved changes go live on the website right away.
+
+**Videos** work the same way at `/admin/videos` (list and search, add, edit, delete with confirmation). Paste the link of any YouTube video or live stream (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/live/…`), then add an Urdu title (required) and optionally an English title and descriptions. The form shows the video's still image as soon as the link is recognised. Only YouTube is supported.
+
+**No sample content.** The site starts with no articles (`src/data/articles.json` is `[]`). Your own articles are only the ones added through the admin panel; outside stories appear separately (see section 3). When there is nothing to show, pages display a short "no news yet" message instead of placeholder stories. The image is optional, and an article without one is shown without an image rather than with a stock photo.
+
+**Sign in:** there is no built-in admin account. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (a long random string, e.g. from `openssl rand -hex 32`) in `.env.local` (see `.env.example`), then restart the server. Until all three are set, the login page explains this and nobody can sign in. Changing the secret or the email signs everyone out.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology |
+|---|---|
+| **Framework** | Next.js 14 (App Router, Server Components) |
+| **Language** | TypeScript (strict mode) |
+| **Styling** | Tailwind CSS with shared UI classes (`.btn-primary`, `.input`, `.card`, …) in `globals.css` |
+| **Icons** | Lucide React |
+| **Fonts** | `Noto Naskh Arabic` (Urdu), `Inter` (English) |
+| **Storage** | JSON files (`src/data/articles.json`, `src/data/videos.json`) behind `src/lib/storage.ts` |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18.17+ or Node.js 20+
+- npm or yarn
+
+### Installation
 
 ```bash
+# 1. Navigate to the project directory
+cd shahid-ghazali-tv   # or whatever the project folder is called
+
+# 2. Install dependencies
+npm install --legacy-peer-deps
+
+# 3. Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Building for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Build the production application
+npm run build
 
-## Learn More
+# Start the production server
+npm run start
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🔌 Headless CMS & Database Integration Guide
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The application uses an asynchronous content-service pattern (`src/lib/content.ts`), cleanly decoupling data fetching from presentation components.
 
-## Deploy on Vercel
+### Connecting to a Headless CMS
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+#### 1. Sanity CMS
+Replace local array queries in `src/lib/content.ts` with GROQ queries:
+```ts
+import { createClient } from "next-sanity";
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+const client = createClient({
+  projectId: process.env.SANITY_PROJECT_ID,
+  dataset: "production",
+  useCdn: true,
+  apiVersion: "2024-01-01",
+});
+
+export async function getAllArticles() {
+  return await client.fetch(`*[_type == "article"] | order(publishedAt desc)`);
+}
+```
+
+#### 2. Strapi or WordPress REST API
+```ts
+export async function getAllArticles() {
+  const res = await fetch(`${process.env.STRAPI_API_URL}/articles?populate=*`, {
+    next: { revalidate: 60 }, // ISR incremental static regeneration
+  });
+  return (await res.json()).data;
+}
+```
+
+#### 3. PostgreSQL / Prisma
+```ts
+import prisma from "@/lib/prisma";
+
+export async function getArticleBySlug(slug: string) {
+  return await prisma.article.findUnique({
+    where: { slug },
+    include: { author: true, category: true },
+  });
+}
+```
+
+---
+---
+
+## 📁 Project Directory Structure
+
+```text
+src/
+├── app/
+│   ├── layout.tsx                 # Root layout: reads language cookie, sets lang/dir
+│   ├── not-found.tsx              # 404 page
+│   ├── icon.svg                   # Browser tab icon (SG logo)
+│   ├── sitemap.ts, robots.ts
+│   ├── (site)/                    # Public website (shared header + footer)
+│   │   ├── layout.tsx
+│   │   ├── page.tsx               # Home page
+│   │   ├── category/[slug]/page.tsx
+│   │   ├── news/[slug]/page.tsx
+│   │   ├── videos/page.tsx, videos/[id]/page.tsx
+│   │   ├── search/page.tsx
+│   │   ├── about/page.tsx
+│   │   └── contact/page.tsx
+│   ├── admin/                     # Admin panel (login required)
+│   │   ├── layout.tsx             # Shows login form when signed out
+│   │   ├── articles/              # list, create, [id]/edit
+│   │   └── videos/                # list, create, [id]/edit
+│   └── api/
+│       ├── admin/                 # login, logout, articles and videos CRUD
+│       └── articles/search/       # public search endpoint
+├── components/
+│   ├── layout/                    # SiteHeader, MobileMenu, SiteFooter, LogoMark
+│   ├── news/                      # NewsCard, VideoCard, VideoSection, VideoPlayer, external news
+│   ├── article/ArticleShare.tsx
+│   ├── search/SearchClient.tsx
+│   └── admin/                     # AdminHeader, LoginForm, Article/Video list + form, ConfirmDeleteDialog
+├── context/LanguageContext.tsx    # Client-side language state + switch
+├── config/site.ts                 # Site info and categories
+├── data/                          # articles.json, videos.json: added in the admin panel (start empty)
+├── lib/
+│   ├── i18n.ts                    # Urdu/English dictionary
+│   ├── language.ts                # Reads language cookie on the server
+│   ├── article-body.ts            # Article text <-> content blocks
+│   ├── article-input.ts           # Validates the admin article form
+│   ├── video-input.ts, youtube.ts # Validates the video form; reads YouTube links
+│   ├── content.ts, search.ts      # Read-only queries for the public site
+│   ├── storage.ts                 # JSON file storage (CRUD)
+│   └── auth.ts                    # Admin session cookie
+└── types/news.ts
+```
+
+---
+
+## 📄 License & Attribution
+
+This project is open-sourced under the MIT License. © Shahid Ghazali TV.
