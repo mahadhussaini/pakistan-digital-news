@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalNewsCard } from "@/components/news/ExternalNewsCard";
 import type { ExternalNewsItem } from "@/lib/external-news";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath } from "@/lib/i18n";
 import type { Language } from "@/types/news";
 
 /** The labelled "From other sources" block on the home page. Renders nothing when empty. */
@@ -15,7 +15,7 @@ export function ExternalNewsSection({ items, lang }: { items: ExternalNewsItem[]
         <h2 id="other-sources-title" className="section-title">
           {t.otherSources}
         </h2>
-        <Link href="/other-sources" className="text-sm font-semibold text-emerald-700 hover:underline">
+        <Link href={localePath(lang, "/other-sources")} className="text-sm font-semibold text-emerald-700 hover:underline">
           {t.viewAll}
         </Link>
       </div>

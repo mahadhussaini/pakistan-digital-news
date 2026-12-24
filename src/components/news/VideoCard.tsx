@@ -1,7 +1,7 @@
 import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import { pick } from "@/lib/i18n";
+import { localePath, pick } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
 import { youTubeThumbnail } from "@/lib/youtube";
 import type { Language, VideoItem } from "@/types/news";
@@ -11,7 +11,7 @@ export function VideoCard({ video, lang }: { video: VideoItem; lang: Language })
   const title = pick(lang, video.titleUrdu, video.title);
 
   return (
-    <Link href={`/videos/${video.id}`} className="group card flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+    <Link href={localePath(lang, `/videos/${video.id}`)} className="group card flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
       <div className="relative aspect-video w-full bg-slate-900">
         <RemoteImage
           src={youTubeThumbnail(video.youtubeId)}

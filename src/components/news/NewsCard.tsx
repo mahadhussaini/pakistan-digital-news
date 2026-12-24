@@ -1,7 +1,7 @@
 import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import type { Language, NewsArticle } from "@/types/news";
-import { pick } from "@/lib/i18n";
+import { localePath, pick } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
 
 interface NewsCardProps {
@@ -16,7 +16,7 @@ export function NewsCard({ article, lang, variant = "default", priority = false 
   const title = pick(lang, article.titleUrdu, article.title);
   const excerpt = pick(lang, article.excerptUrdu, article.excerpt);
   const category = lang === "ur" ? article.categoryUrdu : article.category;
-  const href = `/news/${article.slug}`;
+  const href = localePath(lang, `/news/${article.slug}`);
   const date = formatDate(article.publishedAt, lang);
 
   if (variant === "compact") {

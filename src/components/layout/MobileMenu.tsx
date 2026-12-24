@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { categoriesData } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
+import { localePath, splitLocalePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -57,14 +58,16 @@ export function MobileMenu() {
     { href: "/about", label: t.about },
   ];
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  // Hrefs above are without the language; compare against the current address without it too.
+  const currentPath = splitLocalePath(pathname).path;
+  const isActive = (href: string) => (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
 
   const renderLink = ({ href, label }: { href: string; label: string }) => {
     const active = isActive(href);
     return (
       <li key={href}>
         <Link
-          href={href}
+          href={localePath(language, href)}
           onClick={close}
           aria-current={active ? "page" : undefined}
           className={cn(

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PlayCircle } from "lucide-react";
 import { VideoCard } from "@/components/news/VideoCard";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath } from "@/lib/i18n";
 import type { Language, VideoItem } from "@/types/news";
 
 /** The "Videos" block on the home page. Renders nothing when no videos have been added. */
@@ -16,7 +16,7 @@ export function VideoSection({ videos, lang }: { videos: VideoItem[]; lang: Lang
           <PlayCircle className="h-5 w-5 text-red-600" aria-hidden="true" />
           {t.videos}
         </h2>
-        <Link href="/videos" className="text-sm font-semibold text-emerald-700 hover:underline">
+        <Link href={localePath(lang, "/videos")} className="text-sm font-semibold text-emerald-700 hover:underline">
           {t.viewAll}
         </Link>
       </div>

@@ -2,9 +2,28 @@ import type { Language } from "@/types/news";
 
 export const DEFAULT_LANGUAGE: Language = "ur";
 export const LANGUAGE_COOKIE = "sgtv_lang";
+/** Request header the middleware adds with the language of a /ur/ or /en/ address. */
+export const LANGUAGE_HEADER = "x-sgtv-lang";
+
+export const LANGUAGES: readonly Language[] = ["ur", "en"];
 
 export function isLanguage(value: unknown): value is Language {
   return value === "ur" || value === "en";
+}
+
+/**
+ * A public page's address in one language: localePath("en", "/news/x") is "/en/news/x".
+ * `path` is the address without a language, starting with "/".
+ */
+export function localePath(lang: Language, path = "/"): string {
+  return path === "/" ? `/${lang}` : `/${lang}${path}`;
+}
+
+/** Splits "/en/news/x" into its language and the rest ("/news/x"). `lang` is null when the path has none. */
+export function splitLocalePath(pathname: string): { lang: Language | null; path: string } {
+  const match = pathname.match(/^\/([^/]+)(\/.*)?$/);
+  if (match && isLanguage(match[1])) return { lang: match[1], path: match[2] || "/" };
+  return { lang: null, path: pathname };
 }
 
 export function dirFor(lang: Language): "rtl" | "ltr" {

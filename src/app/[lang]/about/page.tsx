@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Scale, ShieldCheck } from "lucide-react";
 import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
-export function generateMetadata(): Metadata {
-  return { title: getDictionary(getLanguage()).aboutTitle };
+interface AboutPageProps {
+  params: { lang: string };
 }
 
-export default function AboutPage() {
-  const t = getDictionary(getLanguage());
+export function generateMetadata({ params }: AboutPageProps): Metadata {
+  const lang = pageLanguage(params);
+  return { title: getDictionary(lang).aboutTitle, alternates: languageAlternates(lang, "/about") };
+}
+
+export default function AboutPage({ params }: AboutPageProps) {
+  const t = getDictionary(pageLanguage(params));
 
   const values = [
     { icon: ShieldCheck, title: t.aboutAccuracyTitle, text: t.aboutAccuracyText },

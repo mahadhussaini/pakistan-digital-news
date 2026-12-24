@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { VideoCard } from "@/components/news/VideoCard";
 import { getAllVideos } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
-export function generateMetadata(): Metadata {
-  return { title: getDictionary(getLanguage()).videos };
+interface VideosPageProps {
+  params: { lang: string };
 }
 
-export default async function VideosPage() {
-  const lang = getLanguage();
+export function generateMetadata({ params }: VideosPageProps): Metadata {
+  const lang = pageLanguage(params);
+  return { title: getDictionary(lang).videos, alternates: languageAlternates(lang, "/videos") };
+}
+
+export default async function VideosPage({ params }: VideosPageProps) {
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const videos = await getAllVideos();
 

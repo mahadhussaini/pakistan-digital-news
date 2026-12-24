@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SearchClient } from "@/components/search/SearchClient";
 import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
-export function generateMetadata(): Metadata {
-  return { title: getDictionary(getLanguage()).searchTitle };
+interface SearchPageProps {
+  params: { lang: string };
 }
 
-export default function SearchPage() {
-  const t = getDictionary(getLanguage());
+export function generateMetadata({ params }: SearchPageProps): Metadata {
+  const lang = pageLanguage(params);
+  return { title: getDictionary(lang).searchTitle, alternates: languageAlternates(lang, "/search") };
+}
+
+export default function SearchPage({ params }: SearchPageProps) {
+  const t = getDictionary(pageLanguage(params));
 
   return (
     <div className="container-page">

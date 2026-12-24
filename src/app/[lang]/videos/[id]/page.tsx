@@ -6,31 +6,32 @@ import { VideoCard } from "@/components/news/VideoCard";
 import { VideoPlayer } from "@/components/news/VideoPlayer";
 import { siteConfig } from "@/config/site";
 import { getAllVideos, getVideoById } from "@/lib/content";
-import { getDictionary, pick } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { getDictionary, localePath, pick } from "@/lib/i18n";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 import { formatDate } from "@/lib/utils";
 import { youTubeEmbedUrl, youTubeThumbnail, youTubeWatchUrl } from "@/lib/youtube";
 
 interface VideoPageProps {
-  params: { id: string };
+  params: { lang: string; id: string };
 }
 
 export async function generateMetadata({ params }: VideoPageProps): Promise<Metadata> {
   const video = await getVideoById(params.id);
   if (!video) return {};
 
-  const lang = getLanguage();
+  const lang = pageLanguage(params);
   const title = pick(lang, video.titleUrdu, video.title);
   const description = pick(lang, video.descriptionUrdu, video.description).slice(0, 200) || undefined;
 
   return {
     title,
     description,
+    alternates: languageAlternates(lang, `/videos/${video.id}`),
     openGraph: {
       type: "video.other",
       title,
       description,
-      url: `${siteConfig.url}/videos/${video.id}`,
+      url: `${siteConfig.url}${localePath(lang, `/videos/${video.id}`)}`,
       images: [{ url: youTubeThumbnail(video.youtubeId), alt: title }],
     },
   };
@@ -40,7 +41,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
   const video = await getVideoById(params.id);
   if (!video) notFound();
 
-  const lang = getLanguage();
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const title = pick(lang, video.titleUrdu, video.title);
   const description = pick(lang, video.descriptionUrdu, video.description);

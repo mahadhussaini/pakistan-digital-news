@@ -1,25 +1,34 @@
-import Link from "next/link";
+import "./globals.css";
+import { fontVariables } from "./fonts";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { LanguageProvider } from "@/context/LanguageContext";
+import { dirFor } from "@/lib/i18n";
+import { notFoundLanguage } from "@/lib/language";
+import NotFoundContent from "./[lang]/not-found";
 
-export default function NotFound() {
-  const lang = getLanguage();
-  const t = getDictionary(lang);
+/**
+ * "Page not found" for every address that matches no page, such as /en/nope.
+ * It is rendered on the server, with the right status code, in the address's language.
+ *
+ * It sits outside the real root layouts, so it renders the whole page itself.
+ * (A missing article or video calls notFound() inside its page instead; that
+ * shows src/app/[lang]/not-found.tsx inside the site layout.)
+ */
+export default function GlobalNotFound() {
+  const lang = notFoundLanguage();
 
   return (
-    <>
-      <SiteHeader />
-      <main className="container-page flex flex-1 flex-col items-center justify-center py-24 text-center">
-        <p className="text-6xl font-bold text-emerald-700">404</p>
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">{t.notFoundTitle}</h1>
-        <p className="mt-2 text-slate-600">{t.notFoundText}</p>
-        <Link href="/" className="btn-primary mt-6">
-          {t.backHome}
-        </Link>
-      </main>
-      <SiteFooter lang={lang} />
-    </>
+    <html lang={lang} dir={dirFor(lang)} className={fontVariables}>
+      <body className="flex min-h-screen flex-col">
+        <LanguageProvider language={lang}>
+          <SiteHeader />
+          <main className="flex flex-1 flex-col py-8">
+            <NotFoundContent />
+          </main>
+          <SiteFooter lang={lang} />
+        </LanguageProvider>
+      </body>
+    </html>
   );
 }

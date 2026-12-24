@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, FileText, Languages, LogOut, MonitorX, PlayCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { localePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import LogoMark from "@/components/layout/LogoMark";
 
 export function AdminHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { t, toggleLanguage } = useLanguage();
+  const { language, t, toggleLanguage } = useLanguage();
 
   const logout = async (everywhere = false) => {
     if (everywhere && !window.confirm(t.adminLogoutEverywhereConfirm)) return;
@@ -59,7 +60,7 @@ export function AdminHeader() {
             <Languages className="h-4 w-4" />
             {t.switchLanguage}
           </button>
-          <a href="/" target="_blank" rel="noopener noreferrer" className="btn-ghost px-3 py-1.5">
+          <a href={localePath(language)} target="_blank" rel="noopener noreferrer" className="btn-ghost px-3 py-1.5">
             <ExternalLink className="h-4 w-4" />
             <span className="hidden sm:inline">{t.adminViewSite}</span>
           </a>

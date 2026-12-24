@@ -5,11 +5,20 @@ import { VideoSection } from "@/components/news/VideoSection";
 import { getExternalNewsFor } from "@/lib/external-news";
 import { categoriesData } from "@/config/site";
 import { getAllArticles, getAllVideos } from "@/lib/content";
-import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import type { Metadata } from "next";
+import { getDictionary, localePath } from "@/lib/i18n";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
-export default async function HomePage() {
-  const lang = getLanguage();
+interface HomePageProps {
+  params: { lang: string };
+}
+
+export function generateMetadata({ params }: HomePageProps): Metadata {
+  return { alternates: languageAlternates(pageLanguage(params)) };
+}
+
+export default async function HomePage({ params }: HomePageProps) {
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const [articles, videos, external] = await Promise.all([
     getAllArticles(),
@@ -57,7 +66,7 @@ export default async function HomePage() {
         <section key={category.slug}>
           <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-2">
             <h2 className="section-title">{lang === "ur" ? category.nameUrdu : category.name}</h2>
-            <Link href={`/category/${category.slug}`} className="text-sm font-semibold text-emerald-700 hover:underline">
+            <Link href={localePath(lang, `/category/${category.slug}`)} className="text-sm font-semibold text-emerald-700 hover:underline">
               {t.viewAll}
             </Link>
           </div>

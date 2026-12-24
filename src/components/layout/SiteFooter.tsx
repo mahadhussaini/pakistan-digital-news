@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { categoriesData, hasContactDetails } from "@/config/site";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, localePath } from "@/lib/i18n";
 import type { Language } from "@/types/news";
 
 export function SiteFooter({ lang }: { lang: Language }) {
@@ -19,7 +19,7 @@ export function SiteFooter({ lang }: { lang: Language }) {
           <ul className="grid grid-cols-2 gap-2 text-sm">
             {categoriesData.map((c) => (
               <li key={c.slug}>
-                <Link href={`/category/${c.slug}`} className="text-slate-600 hover:text-emerald-700">
+                <Link href={localePath(lang, `/category/${c.slug}`)} className="text-slate-600 hover:text-emerald-700">
                   {lang === "ur" ? c.nameUrdu : c.name}
                 </Link>
               </li>
@@ -31,21 +31,21 @@ export function SiteFooter({ lang }: { lang: Language }) {
           <p className="mb-3 text-sm font-semibold text-slate-900">{t.more}</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link href="/about" className="text-slate-600 hover:text-emerald-700">{t.about}</Link>
+              <Link href={localePath(lang, "/about")} className="text-slate-600 hover:text-emerald-700">{t.about}</Link>
             </li>
             {hasContactDetails() && (
               <li>
-                <Link href="/contact" className="text-slate-600 hover:text-emerald-700">{t.contact}</Link>
+                <Link href={localePath(lang, "/contact")} className="text-slate-600 hover:text-emerald-700">{t.contact}</Link>
               </li>
             )}
             <li>
-              <Link href="/videos" className="text-slate-600 hover:text-emerald-700">{t.videos}</Link>
+              <Link href={localePath(lang, "/videos")} className="text-slate-600 hover:text-emerald-700">{t.videos}</Link>
             </li>
             <li>
-              <Link href="/other-sources" className="text-slate-600 hover:text-emerald-700">{t.otherSources}</Link>
+              <Link href={localePath(lang, "/other-sources")} className="text-slate-600 hover:text-emerald-700">{t.otherSources}</Link>
             </li>
             <li>
-              <Link href="/search" className="text-slate-600 hover:text-emerald-700">{t.search}</Link>
+              <Link href={localePath(lang, "/search")} className="text-slate-600 hover:text-emerald-700">{t.search}</Link>
             </li>
           </ul>
         </div>

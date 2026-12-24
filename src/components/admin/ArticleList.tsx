@@ -8,7 +8,7 @@ import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { StatusNotice } from "@/components/admin/StatusNotice";
 import { categoriesData } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
-import { pick } from "@/lib/i18n";
+import { localePath, pick } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
 import type { NewsArticle } from "@/types/news";
 
@@ -143,7 +143,7 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <a
-                        href={`/news/${a.slug}`}
+                        href={localePath(language, `/news/${a.slug}`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-ghost p-2"

@@ -3,17 +3,22 @@ import { notFound } from "next/navigation";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { hasContactDetails, siteConfig } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
-export function generateMetadata(): Metadata {
-  return { title: getDictionary(getLanguage()).contactTitle };
+interface ContactPageProps {
+  params: { lang: string };
+}
+
+export function generateMetadata({ params }: ContactPageProps): Metadata {
+  const lang = pageLanguage(params);
+  return { title: getDictionary(lang).contactTitle, alternates: languageAlternates(lang, "/contact") };
 }
 
 /** Shows only the real contact details set in .env.local; hidden when none are set. */
-export default function ContactPage() {
+export default function ContactPage({ params }: ContactPageProps) {
   if (!hasContactDetails()) notFound();
 
-  const t = getDictionary(getLanguage());
+  const t = getDictionary(pageLanguage(params));
   const { email, phone, address } = siteConfig.contact;
 
   return (

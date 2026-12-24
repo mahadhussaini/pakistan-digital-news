@@ -7,7 +7,7 @@ import { ExternalLink, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { StatusNotice } from "@/components/admin/StatusNotice";
 import { useLanguage } from "@/context/LanguageContext";
-import { pick } from "@/lib/i18n";
+import { localePath, pick } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
 import { youTubeThumbnail } from "@/lib/youtube";
 import type { VideoItem } from "@/types/news";
@@ -119,7 +119,7 @@ export function VideoList({ initialVideos, status }: VideoListProps) {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <a
-                        href={`/videos/${v.id}`}
+                        href={localePath(language, `/videos/${v.id}`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-ghost p-2"

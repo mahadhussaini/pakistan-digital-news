@@ -10,7 +10,8 @@ The site's name, Urdu name and logo letters are set in one place: `src/config/si
 
 ### 1. Urdu first, English on demand
 - **Urdu is the default language** for the whole site and the admin panel (right-to-left layout, Noto Naskh Arabic font).
-- One **English / اردو** button in the header switches the language. The choice is saved in a cookie (`sgtv_lang`), so pages are rendered in the right language and direction on the server, with no flash of the wrong language.
+- **The language is part of every address:** `/ur/...` for Urdu and `/en/...` for English (for example `/en/news/some-story`). Each language version can be shared, bookmarked and indexed by search engines on its own, and every page tells search engines about its other-language version (`hreflang`).
+- One **English / اردو** button in the header opens the same page in the other language. Old addresses without a language (such as `/news/some-story` or `/`) still work: they redirect to the reader's last language, or Urdu. The last language is remembered in a cookie (`sgtv_lang`), which the admin panel also uses for its own language.
 - All interface text lives in one dictionary: `src/lib/i18n.ts`.
 - If an article has no English text, English readers see the Urdu version instead of an empty page, and the other way round.
 
@@ -18,10 +19,10 @@ The site's name, Urdu name and logo letters are set in one place: `src/config/si
 - **Header:** logo, search and language switch, plus a Videos link on larger screens.
 - **Menu on phones:** a ☰ button opens a side panel with every category, Videos, Search, From other sources and About. It closes with ✕, Escape, a tap outside, or by choosing a link. On computers the categories are linked from the footer.
 - **Home page:** newest story, latest news, the latest videos, and one row per category. Each block is hidden when it has nothing to show.
-- **Videos** (`/videos` and `/videos/[id]`): YouTube videos added in the admin panel. The video page shows the YouTube still image until the visitor presses play; only then is YouTube's player (the privacy-enhanced `youtube-nocookie.com` one) loaded.
-- **Category pages** (`/category/[slug]`), **article pages** (`/news/[slug]`) with WhatsApp share and copy-link, **search** (`/search`) and **about** pages.
-- **Contact page** (`/contact`): shows only the real details you set in `.env.local` (`NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_ADDRESS`). With none set, the page and its footer link are hidden. Set `NEXT_PUBLIC_SITE_URL` to your real web address for the sitemap and link previews.
-- SEO: per-language page titles, Open Graph tags, `NewsArticle` JSON-LD, `sitemap.xml` and `robots.txt`.
+- **Videos** (`/[lang]/videos` and `/[lang]/videos/[id]`): YouTube videos added in the admin panel. The video page shows the YouTube still image until the visitor presses play; only then is YouTube's player (the privacy-enhanced `youtube-nocookie.com` one) loaded.
+- **Category pages** (`/[lang]/category/[slug]`), **article pages** (`/[lang]/news/[slug]`) with WhatsApp share and copy-link, **search** (`/[lang]/search`) and **about** pages.
+- **Contact page** (`/[lang]/contact`): shows only the real details you set in `.env.local` (`NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_ADDRESS`). With none set, the page and its footer link are hidden. Set `NEXT_PUBLIC_SITE_URL` to your real web address for the sitemap and link previews.
+- SEO: a separate address per language with canonical and `hreflang` links, per-language page titles, Open Graph tags, `NewsArticle` JSON-LD, a `sitemap.xml` listing every page in both languages, and `robots.txt`.
 
 ### 3. News from other sources (RSS feeds and FreeNewsApi.io)
 - Stories from other Pakistani news sites appear automatically in a separate, clearly labelled **"دیگر ذرائع سے / From other sources"** section on the home page and on `/other-sources`. They never mix with your own articles, categories or search.
@@ -176,12 +177,14 @@ export async function getArticleBySlug(slug: string) {
 ```text
 src/
 ├── app/
-│   ├── layout.tsx                 # Root layout: reads language cookie, sets lang/dir
-│   ├── not-found.tsx              # 404 page
+│   ├── layout.tsx                 # Pass-through; the real root layouts are [lang]/ and admin/
+│   ├── not-found.tsx              # 404 for addresses that match no page, in the address's language
+│   ├── fonts.ts                   # Fonts shared by both root layouts
 │   ├── icon.svg                   # Browser tab icon (SG logo)
 │   ├── sitemap.ts, robots.ts
-│   ├── (site)/                    # Public website (shared header + footer)
-│   │   ├── layout.tsx
+│   ├── [lang]/                    # Public website under /ur/ and /en/
+│   │   ├── layout.tsx             # Root layout: lang/dir from the address, header + footer
+│   │   ├── not-found.tsx          # 404 for a missing article, video or category
 │   │   ├── page.tsx               # Home page
 │   │   ├── category/[slug]/page.tsx
 │   │   ├── news/[slug]/page.tsx
@@ -190,7 +193,7 @@ src/
 │   │   ├── about/page.tsx
 │   │   └── contact/page.tsx
 │   ├── admin/                     # Admin panel (login required)
-│   │   ├── layout.tsx             # Shows login form when signed out
+│   │   ├── layout.tsx             # Root layout: language from the cookie; login form when signed out
 │   │   ├── articles/              # list, create, [id]/edit
 │   │   └── videos/                # list, create, [id]/edit
 │   └── api/
@@ -202,12 +205,13 @@ src/
 │   ├── article/ArticleShare.tsx
 │   ├── search/SearchClient.tsx
 │   └── admin/                     # AdminHeader, LoginForm, Article/Video list + form, ConfirmDeleteDialog
-├── context/LanguageContext.tsx    # Client-side language state + switch
+├── middleware.ts                  # Redirects addresses without /ur/ or /en/; remembers the language
+├── context/LanguageContext.tsx    # Current language + switch (other-language address, or cookie in admin)
 ├── config/site.ts                 # Site info and categories
 ├── data/                          # articles.json, videos.json: added in the admin panel (start empty)
 ├── lib/
-│   ├── i18n.ts                    # Urdu/English dictionary
-│   ├── language.ts                # Reads language cookie on the server
+│   ├── i18n.ts                    # Urdu/English dictionary; localePath() builds /ur/ and /en/ addresses
+│   ├── language.ts                # Page language from the address; hreflang links; admin language cookie
 │   ├── article-body.ts            # Article text <-> content blocks
 │   ├── article-input.ts           # Validates the admin article form
 │   ├── video-input.ts, youtube.ts # Validates the video form; reads YouTube links

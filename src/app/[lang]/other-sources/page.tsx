@@ -2,24 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalNewsCard } from "@/components/news/ExternalNewsCard";
 import { getExternalNewsFor } from "@/lib/external-news";
-import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { getDictionary, localePath } from "@/lib/i18n";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
-export function generateMetadata(): Metadata {
+interface OtherSourcesPageProps {
+  params: { lang: string };
+  searchParams: { source?: string };
+}
+
+export function generateMetadata({ params }: OtherSourcesPageProps): Metadata {
+  const lang = pageLanguage(params);
   return {
-    title: getDictionary(getLanguage()).otherSources,
+    title: getDictionary(lang).otherSources,
+    alternates: languageAlternates(lang, "/other-sources"),
     // These stories belong to other publishers; keep this page out of search results.
     robots: { index: false, follow: true },
   };
 }
 
-interface OtherSourcesPageProps {
-  searchParams: { source?: string };
-}
-
-export default async function OtherSourcesPage({ searchParams }: OtherSourcesPageProps) {
-  const lang = getLanguage();
+export default async function OtherSourcesPage({ params, searchParams }: OtherSourcesPageProps) {
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const all = await getExternalNewsFor(lang);
 
@@ -43,13 +46,13 @@ export default async function OtherSourcesPage({ searchParams }: OtherSourcesPag
       ) : (
         <>
           <nav className="mt-6 flex flex-wrap gap-2" aria-label={t.allSources}>
-            <Link href="/other-sources" className={chip(!selected)} aria-current={!selected ? "page" : undefined}>
+            <Link href={localePath(lang, "/other-sources")} className={chip(!selected)} aria-current={!selected ? "page" : undefined}>
               {t.allSources}
             </Link>
             {sources.map(([name, label]) => (
               <Link
                 key={name}
-                href={`/other-sources?source=${encodeURIComponent(name)}`}
+                href={`${localePath(lang, "/other-sources")}?source=${encodeURIComponent(name)}`}
                 className={chip(selected === name)}
                 aria-current={selected === name ? "page" : undefined}
               >

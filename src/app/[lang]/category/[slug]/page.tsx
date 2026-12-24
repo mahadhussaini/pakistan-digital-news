@@ -3,19 +3,21 @@ import { notFound } from "next/navigation";
 import { NewsCard } from "@/components/news/NewsCard";
 import { getArticlesByCategory, getCategoryBySlug } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 
 interface CategoryPageProps {
-  params: { slug: string };
+  params: { lang: string; slug: string };
 }
 
 export function generateMetadata({ params }: CategoryPageProps): Metadata {
   const category = getCategoryBySlug(params.slug);
   if (!category) return {};
-  const ur = getLanguage() === "ur";
+  const lang = pageLanguage(params);
+  const ur = lang === "ur";
   return {
     title: ur ? category.nameUrdu : category.name,
     description: ur ? category.descriptionUrdu : category.description,
+    alternates: languageAlternates(lang, `/category/${category.slug}`),
   };
 }
 
@@ -23,7 +25,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = getCategoryBySlug(params.slug);
   if (!category) notFound();
 
-  const lang = getLanguage();
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const articles = await getArticlesByCategory(category.slug);
 

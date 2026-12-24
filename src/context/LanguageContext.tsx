@@ -1,9 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import React, { createContext, useContext, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import type { Language } from "@/types/news";
-import { LANGUAGE_COOKIE, dirFor, getDictionary, type Dictionary } from "@/lib/i18n";
+import { LANGUAGE_COOKIE, dirFor, getDictionary, localePath, splitLocalePath, type Dictionary } from "@/lib/i18n";
 
 interface LanguageContextType {
   language: Language;
@@ -15,24 +15,27 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({
-  initialLanguage,
-  children,
-}: {
-  initialLanguage: Language;
-  children: React.ReactNode;
-}) {
+/**
+ * `language` comes from the server: from the address on public pages
+ * (/ur/..., /en/...), from the cookie in the admin panel.
+ */
+export function LanguageProvider({ language, children }: { language: Language; children: React.ReactNode }) {
   const router = useRouter();
-  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  const pathname = usePathname();
   const [, startTransition] = useTransition();
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
+    if (lang === language) return;
     document.cookie = `${LANGUAGE_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dirFor(lang);
-    // Re-render server components in the new language.
-    startTransition(() => router.refresh());
+
+    const { lang: current, path } = splitLocalePath(pathname);
+    if (current) {
+      // Public page: open the same page, with the same filters, in the other language.
+      router.push(localePath(lang, path) + window.location.search);
+    } else {
+      // Admin panel: re-render it with the new cookie.
+      startTransition(() => router.refresh());
+    }
   };
 
   const toggleLanguage = () => setLanguage(language === "ur" ? "en" : "ur");

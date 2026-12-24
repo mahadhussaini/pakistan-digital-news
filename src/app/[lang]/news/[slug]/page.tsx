@@ -7,30 +7,31 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { siteConfig } from "@/config/site";
 import { bodyForLanguage } from "@/lib/article-body";
 import { getArticleBySlug, getRelatedArticles } from "@/lib/content";
-import { getDictionary, pick } from "@/lib/i18n";
-import { getLanguage } from "@/lib/language";
+import { getDictionary, localePath, pick } from "@/lib/i18n";
+import { languageAlternates, pageLanguage } from "@/lib/language";
 import { formatDate } from "@/lib/utils";
 
 interface ArticlePageProps {
-  params: { slug: string };
+  params: { lang: string; slug: string };
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug);
   if (!article) return {};
 
-  const lang = getLanguage();
+  const lang = pageLanguage(params);
   const title = pick(lang, article.titleUrdu, article.title);
   const description = pick(lang, article.excerptUrdu, article.excerpt);
 
   return {
     title,
     description,
+    alternates: languageAlternates(lang, `/news/${article.slug}`),
     openGraph: {
       type: "article",
       title,
       description,
-      url: `${siteConfig.url}/news/${article.slug}`,
+      url: `${siteConfig.url}${localePath(lang, `/news/${article.slug}`)}`,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt || article.publishedAt,
       images: article.image ? [{ url: article.image, alt: title }] : undefined,
@@ -42,7 +43,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = await getArticleBySlug(params.slug);
   if (!article) notFound();
 
-  const lang = getLanguage();
+  const lang = pageLanguage(params);
   const t = getDictionary(lang);
   const related = await getRelatedArticles(article, 3);
 
@@ -72,7 +73,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
       <article className="mx-auto max-w-3xl">
         <Link
-          href={`/category/${article.categorySlug}`}
+          href={localePath(lang, `/category/${article.categorySlug}`)}
           className="text-sm font-semibold text-emerald-700 hover:underline"
         >
           {category}
