@@ -17,7 +17,7 @@ The site's name, Urdu name and logo letters are set in one place: `src/config/si
 
 ### 2. Clean public website
 - **Header:** logo, search and language switch, plus a Videos link on larger screens.
-- **Menu on phones:** a ☰ button opens a side panel with every category, Videos, Search, From other sources and About. It closes with ✕, Escape, a tap outside, or by choosing a link. On computers the categories are linked from the footer.
+- **Categories, Videos, About and From other sources** are linked from the footer on every screen size.
 - **Home page:** newest story, latest news, the latest videos, and one row per category. Each block is hidden when it has nothing to show.
 - **Videos** (`/[lang]/videos` and `/[lang]/videos/[id]`): YouTube videos added in the admin panel. The video page shows the YouTube still image until the visitor presses play; only then is YouTube's player (the privacy-enhanced `youtube-nocookie.com` one) loaded.
 - **Category pages** (`/[lang]/category/[slug]`), **article pages** (`/[lang]/news/[slug]`) with WhatsApp share and copy-link, **search** (`/[lang]/search`) and **about** pages.
@@ -209,7 +209,7 @@ src/
 │       ├── admin/                 # login, logout, articles and videos CRUD
 │       └── articles/search/       # public search endpoint
 ├── components/
-│   ├── layout/                    # SiteHeader, MobileMenu, SiteFooter, LogoMark
+│   ├── layout/                    # SiteHeader, SiteFooter, LogoMark
 │   ├── news/                      # NewsCard, VideoCard, VideoSection, VideoPlayer, external news
 │   ├── article/ArticleShare.tsx
 │   ├── search/SearchClient.tsx

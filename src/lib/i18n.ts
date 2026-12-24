@@ -69,7 +69,6 @@ const ur = {
   linkCopied: "لنک کاپی ہو گیا",
   about: "ہمارے بارے میں",
   contact: "رابطہ",
-  menu: "مینو",
   close: "بند کریں",
   switchLanguage: "English",
   switchLanguageLabel: "Switch to English",
@@ -166,10 +165,6 @@ const ur = {
   previewScheduled: "پیش نظارہ: یہ خبر اس وقت شائع ہو گی:",
   previewAdminOnly: "یہ صفحہ صرف لاگ اِن ایڈمن دیکھ سکتے ہیں۔",
 
-  // Mobile menu
-  openMenu: "مینو کھولیں",
-  closeMenu: "مینو بند کریں",
-
   // Videos
   videos: "ویڈیوز",
   noVideos: "ابھی کوئی ویڈیو شائع نہیں ہوئی۔",
@@ -231,7 +226,6 @@ const en: Dictionary = {
   linkCopied: "Link copied",
   about: "About",
   contact: "Contact",
-  menu: "Menu",
   close: "Close",
   switchLanguage: "اردو",
   switchLanguageLabel: "اردو میں دیکھیں",
@@ -326,10 +320,6 @@ const en: Dictionary = {
   previewDraft: "Preview: this article is a draft and is not shown on the site.",
   previewScheduled: "Preview: this article will be published on",
   previewAdminOnly: "Only signed-in admins can see this page.",
-
-  // Mobile menu
-  openMenu: "Open menu",
-  closeMenu: "Close menu",
 
   // Videos
   videos: "Videos",

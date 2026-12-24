@@ -5,7 +5,6 @@ import { Search, Languages, PlayCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { localePath } from "@/lib/i18n";
 import LogoMark from "@/components/layout/LogoMark";
-import { MobileMenu } from "@/components/layout/MobileMenu";
 
 export function SiteHeader() {
   const { language, t, toggleLanguage } = useLanguage();
@@ -40,7 +39,6 @@ export function SiteHeader() {
             <Languages className="hidden h-4 w-4 sm:block" />
             <span>{t.switchLanguage}</span>
           </button>
-          <MobileMenu />
         </div>
       </div>
     </header>
