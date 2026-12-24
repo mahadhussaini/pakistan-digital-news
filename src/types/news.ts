@@ -80,19 +80,6 @@ export interface NewsArticle {
   videoDuration?: string;
 }
 
-/** A YouTube video added through the admin panel. */
-export interface VideoItem {
-  id: string;
-  /** The 11-character YouTube video ID; links and thumbnails are built from it. */
-  youtubeId: string;
-  title: string;
-  titleUrdu: string;
-  description: string;
-  descriptionUrdu: string;
-  publishedAt: string;
-  updatedAt?: string;
-}
-
 export interface CategoryInfo {
   id: NewsCategory;
   slug: string;
@@ -114,10 +101,4 @@ export interface NavigationItem {
 export interface NewsletterSubscription {
   email: string;
   categoryPreference?: string;
-}
-
-export interface SearchFilterOptions {
-  query?: string;
-  category?: string;
-  sortBy?: "latest" | "popular";
 }

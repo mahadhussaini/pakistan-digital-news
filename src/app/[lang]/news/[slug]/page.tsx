@@ -106,18 +106,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         <Link
           href={localePath(lang, `/category/${article.categorySlug}`)}
-          className="text-sm font-semibold text-emerald-700 hover:underline"
+          className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
         >
           {category}
         </Link>
 
-        <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">{title}</h1>
-        {excerpt && <p className="mt-4 text-lg text-slate-600">{excerpt}</p>}
+        <h1 className="mt-3 text-balance text-3xl font-bold leading-tight text-slate-900 sm:text-4xl sm:leading-tight">{title}</h1>
+        {excerpt && <p className="mt-4 text-lg leading-relaxed text-slate-600 sm:text-xl">{excerpt}</p>}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-4">
           <p className="text-sm text-slate-600">
             {t.by} <span className="font-semibold text-slate-900">{author}</span>
-            <span className="mx-2 text-slate-300">•</span>
+            <span className="mx-2 text-slate-300" aria-hidden>•</span>
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, lang)}</time>
           </p>
           <ArticleShare title={title} />
@@ -125,7 +125,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         {article.image && (
           <figure className="mt-6">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
+            <div className="relative -mx-4 aspect-[16/9] overflow-hidden bg-slate-100 sm:mx-0 sm:rounded-xl">
               <RemoteImage
                 src={article.image}
                 alt={article.imageAlt || title}
@@ -139,7 +139,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </figure>
         )}
 
-        <div className="mt-8 space-y-5 text-lg leading-relaxed text-slate-800">
+        <div className="mt-8 space-y-6 text-lg leading-loose text-slate-800 sm:text-xl sm:leading-loose">
           {body.map((block, i) => {
             switch (block.type) {
               case "heading":
@@ -184,9 +184,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       </article>
 
       {related.length > 0 && (
-        <section className="mt-16 border-t border-slate-200 pt-8">
-          <h2 className="section-title mb-4">{t.related}</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-labelledby="related-title" className="mt-16">
+          <div className="section-head">
+            <h2 id="related-title" className="section-title">{t.related}</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {related.map((item) => (
               <NewsCard key={item.id} article={item} lang={lang} />
             ))}

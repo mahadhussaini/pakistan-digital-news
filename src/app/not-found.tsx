@@ -12,7 +12,7 @@ import NotFoundContent from "./[lang]/not-found";
  * It is rendered on the server, with the right status code, in the address's language.
  *
  * It sits outside the real root layouts, so it renders the whole page itself.
- * (A missing article or video calls notFound() inside its page instead; that
+ * (A missing article or category calls notFound() inside its page instead; that
  * shows src/app/[lang]/not-found.tsx inside the site layout.)
  */
 export default function GlobalNotFound() {
@@ -23,7 +23,7 @@ export default function GlobalNotFound() {
       <body className="flex min-h-screen flex-col">
         <LanguageProvider language={lang}>
           <SiteHeader />
-          <main className="flex flex-1 flex-col py-8">
+          <main id="main" className="flex flex-1 flex-col py-8">
             <NotFoundContent />
           </main>
           <SiteFooter lang={lang} />

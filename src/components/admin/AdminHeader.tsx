@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, FileText, Languages, LogOut, MonitorX, PlayCircle } from "lucide-react";
+import { ExternalLink, FileText, Languages, LogOut, MonitorX } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { localePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,6 @@ export function AdminHeader() {
 
   const links = [
     { href: "/admin/articles", label: t.adminArticles, icon: FileText, active: pathname.startsWith("/admin/articles") },
-    { href: "/admin/videos", label: t.adminVideos, icon: PlayCircle, active: pathname.startsWith("/admin/videos") },
   ];
 
   return (

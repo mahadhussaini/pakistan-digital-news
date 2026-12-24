@@ -1,25 +1,36 @@
 import Link from "next/link";
+import LogoMark from "@/components/layout/LogoMark";
 import { categoriesData, hasContactDetails } from "@/config/site";
 import { getDictionary, localePath } from "@/lib/i18n";
 import type { Language } from "@/types/news";
 
 export function SiteFooter({ lang }: { lang: Language }) {
   const t = getDictionary(lang);
+  const link = "text-emerald-100/75 transition-colors hover:text-white";
+
+  const more = [
+    { href: "/about", label: t.about },
+    ...(hasContactDetails() ? [{ href: "/contact", label: t.contact }] : []),
+    { href: "/other-sources", label: t.otherSources },
+  ];
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white">
-      <div className="container-page grid gap-8 py-10 sm:grid-cols-3">
+    <footer className="mt-12 bg-emerald-950 text-emerald-50">
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_2fr_1fr]">
         <div>
-          <p className="text-lg font-bold text-slate-900">{t.siteName}</p>
-          <p className="mt-1 text-sm text-slate-500">{t.tagline}</p>
+          <Link href={localePath(lang)} className="inline-flex items-center gap-3">
+            <LogoMark className="h-11 w-11 bg-emerald-600 text-base" />
+            <span className="text-xl font-bold text-white">{t.siteName}</span>
+          </Link>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-emerald-100/70">{t.tagline}</p>
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold text-slate-900">{t.categories}</p>
-          <ul className="grid grid-cols-2 gap-2 text-sm">
+          <p className="mb-4 text-sm font-semibold text-white">{t.categories}</p>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
             {categoriesData.map((c) => (
               <li key={c.slug}>
-                <Link href={localePath(lang, `/category/${c.slug}`)} className="text-slate-600 hover:text-emerald-700">
+                <Link href={localePath(lang, `/category/${c.slug}`)} className={link}>
                   {lang === "ur" ? c.nameUrdu : c.name}
                 </Link>
               </li>
@@ -28,30 +39,20 @@ export function SiteFooter({ lang }: { lang: Language }) {
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold text-slate-900">{t.more}</p>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <Link href={localePath(lang, "/about")} className="text-slate-600 hover:text-emerald-700">{t.about}</Link>
-            </li>
-            {hasContactDetails() && (
-              <li>
-                <Link href={localePath(lang, "/contact")} className="text-slate-600 hover:text-emerald-700">{t.contact}</Link>
+          <p className="mb-4 text-sm font-semibold text-white">{t.more}</p>
+          <ul className="space-y-2.5 text-sm">
+            {more.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={localePath(lang, href)} className={link}>
+                  {label}
+                </Link>
               </li>
-            )}
-            <li>
-              <Link href={localePath(lang, "/videos")} className="text-slate-600 hover:text-emerald-700">{t.videos}</Link>
-            </li>
-            <li>
-              <Link href={localePath(lang, "/other-sources")} className="text-slate-600 hover:text-emerald-700">{t.otherSources}</Link>
-            </li>
-            <li>
-              <Link href={localePath(lang, "/search")} className="text-slate-600 hover:text-emerald-700">{t.search}</Link>
-            </li>
+            ))}
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-500">
+      <div className="border-t border-white/10 py-5 text-center text-xs text-emerald-100/60">
         © {new Date().getFullYear()} {t.siteName}. {t.rightsReserved}
       </div>
     </footer>

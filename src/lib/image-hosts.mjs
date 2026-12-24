@@ -9,8 +9,9 @@
  * Shared by next.config.mjs and the app, so it is plain JavaScript.
  */
 
-/** Always allowed: YouTube video thumbnails. */
-const BUILT_IN_HOSTS = ["i.ytimg.com"];
+/** Always allowed, on top of IMAGE_HOSTS (none at the moment). */
+/** @type {string[]} */
+const BUILT_IN_HOSTS = [];
 
 /**
  * Hosts from IMAGE_HOSTS (comma separated, e.g. "images.example.com, *.cdn.example.com")

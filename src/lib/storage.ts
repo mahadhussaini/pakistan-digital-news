@@ -1,10 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
 import { Redis } from "@upstash/redis";
-import { NewsArticle, VideoItem } from "@/types/news";
+import { NewsArticle } from "@/types/news";
 
 /**
- * Where articles and videos are kept.
+ * Where articles are kept.
  *
  * - Upstash Redis, when its connection settings are present. This is what
  *   the live site on Vercel uses: Vercel does not let apps write files.
@@ -14,7 +14,7 @@ import { NewsArticle, VideoItem } from "@/types/news";
  *
  * Each list is stored whole, as one JSON array.
  */
-type ListName = "articles" | "videos";
+type ListName = "articles";
 
 const DATA_DIR = path.join(process.cwd(), "src", "data");
 const REDIS_KEY_PREFIX = "sgtv:";
@@ -141,51 +141,5 @@ export async function deleteStoredArticle(id: string): Promise<boolean> {
   if (filtered.length === articles.length) return false;
 
   await writeList("articles", filtered);
-  return true;
-}
-
-// ---------------------------------------------------------------------------
-// Videos
-// ---------------------------------------------------------------------------
-
-export type VideoFields = Pick<VideoItem, "youtubeId" | "title" | "titleUrdu" | "description" | "descriptionUrdu">;
-
-/** Returns the videos added through the admin panel. */
-export function getStoredVideos(): Promise<VideoItem[]> {
-  return readList<VideoItem>("videos");
-}
-
-/** Creates a new video and saves it. */
-export async function createStoredVideo(fields: VideoFields): Promise<VideoItem> {
-  const videos = await getStoredVideos();
-  const now = Date.now();
-  let id = `vid-${now}`;
-  while (videos.some((v) => v.id === id)) id = `vid-${now}-${Math.random().toString(36).slice(2, 6)}`;
-
-  const video: VideoItem = { ...fields, id, publishedAt: new Date(now).toISOString() };
-  videos.unshift(video);
-  await writeList("videos", videos);
-  return video;
-}
-
-/** Updates an existing video and saves it. Returns null if it does not exist. */
-export async function updateStoredVideo(id: string, fields: VideoFields): Promise<VideoItem | null> {
-  const videos = await getStoredVideos();
-  const index = videos.findIndex((v) => v.id === id);
-  if (index === -1) return null;
-
-  const updated: VideoItem = { ...videos[index], ...fields, id, updatedAt: new Date().toISOString() };
-  videos[index] = updated;
-  await writeList("videos", videos);
-  return updated;
-}
-
-/** Deletes a video. Returns false if it does not exist. */
-export async function deleteStoredVideo(id: string): Promise<boolean> {
-  const videos = await getStoredVideos();
-  const filtered = videos.filter((v) => v.id !== id);
-  if (filtered.length === videos.length) return false;
-
-  await writeList("videos", filtered);
   return true;
 }

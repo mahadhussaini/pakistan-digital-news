@@ -48,7 +48,7 @@ export default function SiteLayout({ children, params }: SiteLayoutProps) {
       <body className="flex min-h-screen flex-col">
         <LanguageProvider language={lang}>
           <SiteHeader />
-          <main className="flex-1 py-8">{children}</main>
+          <main id="main" className="flex-1 py-6 sm:py-8">{children}</main>
           <SiteFooter lang={lang} />
         </LanguageProvider>
       </body>

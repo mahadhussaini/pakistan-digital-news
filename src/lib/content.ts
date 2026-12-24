@@ -1,8 +1,8 @@
 import { revalidateTag, unstable_cache, unstable_noStore as noStore } from "next/cache";
 import { isPublic } from "@/lib/publishing";
-import { getStoredArticles, getStoredVideos } from "@/lib/storage";
+import { getStoredArticles } from "@/lib/storage";
 import { categoriesData } from "@/config/site";
-import { NewsArticle, CategoryInfo, VideoItem } from "@/types/news";
+import { NewsArticle, CategoryInfo } from "@/types/news";
 
 /**
  * Read-only content layer for the public site.
@@ -18,21 +18,16 @@ import { NewsArticle, CategoryInfo, VideoItem } from "@/types/news";
 
 const CONTENT_CACHE_SECONDS = 60 * 60;
 
-const TAGS = { articles: "content:articles", videos: "content:videos" } as const;
+const TAGS = { articles: "content:articles" } as const;
 
-// Bump the version in the key if the stored shape of articles or videos changes,
+// Bump the version in the key if the stored shape of articles changes,
 // so copies cached by an older deployment are not used.
 const readArticles = unstable_cache(getStoredArticles, ["stored-articles-v1"], {
   tags: [TAGS.articles],
   revalidate: CONTENT_CACHE_SECONDS,
 });
 
-const readVideos = unstable_cache(getStoredVideos, ["stored-videos-v1"], {
-  tags: [TAGS.videos],
-  revalidate: CONTENT_CACHE_SECONDS,
-});
-
-/** Call after saving articles or videos, so the site shows the change on the next visit. */
+/** Call after saving articles, so the site shows the change on the next visit. */
 export function contentChanged(kind: keyof typeof TAGS): void {
   revalidateTag(TAGS[kind]);
 }
@@ -86,14 +81,6 @@ export async function getRelatedArticles(article: NewsArticle, limit = 3): Promi
   return (await getArticlesByCategory(article.categorySlug))
     .filter((a) => a.id !== article.id)
     .slice(0, limit);
-}
-
-export async function getAllVideos(): Promise<VideoItem[]> {
-  return newestFirst(await readVideos());
-}
-
-export async function getVideoById(id: string): Promise<VideoItem | null> {
-  return (await readVideos()).find((v) => v.id === id) || null;
 }
 
 export function getCategoryBySlug(slug: string): CategoryInfo | null {

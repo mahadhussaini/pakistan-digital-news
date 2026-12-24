@@ -1,9 +1,9 @@
 import { MetadataRoute } from "next";
 import { siteConfig, categoriesData, hasContactDetails } from "@/config/site";
-import { getAllArticles, getAllVideos } from "@/lib/content";
+import { getAllArticles } from "@/lib/content";
 import { DEFAULT_LANGUAGE, LANGUAGES, localePath } from "@/lib/i18n";
 
-// Built on each request so new articles and videos appear straight away.
+// Built on each request so new articles appear straight away.
 export const dynamic = "force-dynamic";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -21,13 +21,11 @@ function inEveryLanguage({ path, ...rest }: Page): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, videos] = await Promise.all([getAllArticles(), getAllVideos()]);
+  const articles = await getAllArticles();
   const now = new Date();
 
   const pages: Page[] = [
     { path: "/", lastModified: now, changeFrequency: "always", priority: 1.0 },
-    { path: "/videos", lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { path: "/search", lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { path: "/about", lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     ...(hasContactDetails()
       ? [{ path: "/contact", lastModified: now, changeFrequency: "monthly", priority: 0.5 } as Page]
@@ -46,14 +44,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(article.updatedAt || article.publishedAt),
         changeFrequency: "daily",
         priority: article.featured ? 0.9 : 0.7,
-      })
-    ),
-    ...videos.map(
-      (video): Page => ({
-        path: `/videos/${video.id}`,
-        lastModified: new Date(video.updatedAt || video.publishedAt),
-        changeFrequency: "weekly",
-        priority: 0.6,
       })
     ),
   ];
