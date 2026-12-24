@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { createStoredVideo, getStoredVideos } from "@/lib/storage";
 import { parseVideoInput } from "@/lib/video-input";
+import { contentChanged } from "@/lib/content";
 
 const unauthorized = () =>
   NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: parsed.message }, { status: 400 });
     }
     const video = await createStoredVideo(parsed.fields);
+    contentChanged("videos");
     return NextResponse.json({ success: true, video }, { status: 201 });
   } catch (error) {
     console.error("Error creating video:", error);

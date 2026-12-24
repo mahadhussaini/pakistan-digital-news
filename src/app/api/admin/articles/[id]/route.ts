@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getStoredArticles, updateStoredArticle, deleteStoredArticle } from "@/lib/storage";
 import { parseArticleInput } from "@/lib/article-input";
+import { contentChanged } from "@/lib/content";
 
 interface Params {
   params: { id: string };
@@ -34,7 +35,9 @@ export async function PUT(request: NextRequest, { params }: Params) {
       ...parsed.fields,
       author: { ...existing.author, name: parsed.authorName, nameUrdu: parsed.authorNameUrdu },
     });
-    return updated ? NextResponse.json({ success: true, article: updated }) : notFound();
+    if (!updated) return notFound();
+    contentChanged("articles");
+    return NextResponse.json({ success: true, article: updated });
   } catch (error) {
     console.error("Error updating article:", error);
     return NextResponse.json({ success: false, message: "Failed to update article" }, { status: 500 });
@@ -46,7 +49,9 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
 
   try {
     const deleted = await deleteStoredArticle(params.id);
-    return deleted ? NextResponse.json({ success: true }) : notFound();
+    if (!deleted) return notFound();
+    contentChanged("articles");
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting article:", error);
     return NextResponse.json({ success: false, message: "Failed to delete article" }, { status: 500 });

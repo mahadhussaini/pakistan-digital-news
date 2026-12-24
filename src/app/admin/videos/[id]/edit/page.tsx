@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { VideoForm } from "@/components/admin/VideoForm";
-import { getVideoById } from "@/lib/content";
+import { getStoredVideos } from "@/lib/storage";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 
@@ -9,7 +9,8 @@ interface EditVideoPageProps {
 }
 
 export default async function EditVideoPage({ params }: EditVideoPageProps) {
-  const video = await getVideoById(params.id);
+  // Straight from storage, so the form is filled with the current data.
+  const video = (await getStoredVideos()).find((v) => v.id === params.id);
 
   if (!video) {
     const t = getDictionary(getLanguage());

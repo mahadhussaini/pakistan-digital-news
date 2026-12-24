@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getStoredArticles, createStoredArticle } from "@/lib/storage";
 import { parseArticleInput, slugify } from "@/lib/article-input";
+import { contentChanged } from "@/lib/content";
 
 const unauthorized = () =>
   NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
@@ -39,6 +40,7 @@ export async function POST(request: NextRequest) {
       views: 0,
     });
 
+    contentChanged("articles");
     return NextResponse.json({ success: true, article: created }, { status: 201 });
   } catch (error) {
     console.error("Error creating article:", error);

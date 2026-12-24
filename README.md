@@ -73,7 +73,7 @@ Sessions are stored on the server (in Upstash Redis on Vercel, in memory locally
 | **Styling** | Tailwind CSS with shared UI classes (`.btn-primary`, `.input`, `.card`, …) in `globals.css` |
 | **Icons** | Lucide React |
 | **Fonts** | `Noto Naskh Arabic` (Urdu), `Inter` (English) |
-| **Storage** | Upstash Redis when configured (live site); otherwise JSON files in `src/data/` (local development). Both behind `src/lib/storage.ts` |
+| **Storage** | Upstash Redis when configured (live site); otherwise JSON files in `src/data/` (local development). Both behind `src/lib/storage.ts`. The public site reads through a cache (`src/lib/content.ts`) that every admin save clears |
 
 ---
 
@@ -111,6 +111,8 @@ npm run start
 ### Deploying to Vercel
 
 Vercel does not let apps write files, so the live site keeps articles and videos in **Upstash Redis** (free tier). Locally, with no Redis settings, the files in `src/data/` are used as before.
+
+**Caching:** the public site does not read storage on every visit. Articles and videos are cached by Next.js, and every save, edit or delete in the admin panel clears that cache, so changes show up on the next page load. The admin panel itself always reads storage directly. If you change the data outside the admin panel (for example by editing Redis by hand), the site can show the old content for up to an hour; saving anything of the same kind (an article or a video) in the admin panel refreshes it sooner. Redeploying does not clear Vercel's data cache.
 
 1. **Import the project:** in Vercel, choose **Add New → Project**, pick this GitHub repository and keep the detected Next.js settings. In **Settings → Git**, make sure the production branch is `master`.
 2. **Add storage:** in the project, open **Storage → Create / Connect Database → Upstash (Redis)**, create a free database and connect it to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
@@ -215,7 +217,7 @@ src/
 │   ├── article-body.ts            # Article text <-> content blocks
 │   ├── article-input.ts           # Validates the admin article form
 │   ├── video-input.ts, youtube.ts # Validates the video form; reads YouTube links
-│   ├── content.ts, search.ts      # Read-only queries for the public site
+│   ├── content.ts, search.ts      # Read-only, cached queries for the public site
 │   ├── storage.ts                 # JSON file storage (CRUD)
 │   └── auth.ts                    # Admin session cookie
 └── types/news.ts
