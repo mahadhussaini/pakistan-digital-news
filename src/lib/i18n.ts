@@ -146,6 +146,26 @@ const ur = {
   adminFieldBody: "مکمل خبر",
   adminBodyHint: "ہر پیراگراف کے بعد ایک خالی لائن چھوڑیں۔ ذیلی سرخی کے لیے لائن کے شروع میں ## لکھیں اور اقتباس کے لیے > لکھیں۔",
 
+  // Drafts and scheduled publishing
+  adminSectionPublishing: "اشاعت",
+  adminPublishNow: "ابھی شائع کریں",
+  adminPublishKeep: "شائع شدہ (ویب سائٹ پر موجود)",
+  adminPublishSchedule: "بعد میں شائع کریں",
+  adminPublishDraft: "مسودہ (ویب سائٹ پر نظر نہیں آئے گا)",
+  adminPublishAt: "اشاعت کا وقت (پاکستانی وقت)",
+  adminPublishAtHint: "اس وقت پر خبر خود بخود ویب سائٹ پر آ جائے گی۔",
+  adminSaveDraft: "مسودہ محفوظ کریں",
+  adminSchedule: "شیڈول کریں",
+  adminPublish: "شائع کریں",
+  adminStatusAll: "تمام حالتیں",
+  adminStatusPublished: "شائع شدہ",
+  adminStatusScheduled: "شیڈول شدہ",
+  adminStatusDraft: "مسودہ",
+  adminPreview: "پیش نظارہ",
+  previewDraft: "پیش نظارہ: یہ خبر ابھی مسودہ ہے اور ویب سائٹ پر نظر نہیں آتی۔",
+  previewScheduled: "پیش نظارہ: یہ خبر اس وقت شائع ہو گی:",
+  previewAdminOnly: "یہ صفحہ صرف لاگ اِن ایڈمن دیکھ سکتے ہیں۔",
+
   // Mobile menu
   openMenu: "مینو کھولیں",
   closeMenu: "مینو بند کریں",
@@ -286,6 +306,26 @@ const en: Dictionary = {
   adminFieldSummary: "Summary",
   adminFieldBody: "Full article",
   adminBodyHint: "Leave a blank line between paragraphs. Start a line with ## for a subheading or > for a quote.",
+
+  // Drafts and scheduled publishing
+  adminSectionPublishing: "Publishing",
+  adminPublishNow: "Publish now",
+  adminPublishKeep: "Published (live on the site)",
+  adminPublishSchedule: "Schedule for later",
+  adminPublishDraft: "Draft (not shown on the site)",
+  adminPublishAt: "Publish on (Pakistan time)",
+  adminPublishAtHint: "The article appears on the site by itself at this time.",
+  adminSaveDraft: "Save draft",
+  adminSchedule: "Schedule",
+  adminPublish: "Publish",
+  adminStatusAll: "All statuses",
+  adminStatusPublished: "Published",
+  adminStatusScheduled: "Scheduled",
+  adminStatusDraft: "Draft",
+  adminPreview: "Preview",
+  previewDraft: "Preview: this article is a draft and is not shown on the site.",
+  previewScheduled: "Preview: this article will be published on",
+  previewAdminOnly: "Only signed-in admins can see this page.",
 
   // Mobile menu
   openMenu: "Open menu",

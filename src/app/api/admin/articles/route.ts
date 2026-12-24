@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getStoredArticles, createStoredArticle } from "@/lib/storage";
-import { parseArticleInput, slugify } from "@/lib/article-input";
+import { parseArticleInput, resolvePublishing, slugify } from "@/lib/article-input";
 import { contentChanged } from "@/lib/content";
 
 const unauthorized = () =>
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       },
       tags: [],
       tagsUrdu: [],
-      publishedAt: new Date(now).toISOString(),
+      ...resolvePublishing(parsed.publish, undefined, now),
       views: 0,
     });
 

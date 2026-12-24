@@ -61,6 +61,12 @@ export interface NewsArticle {
   imageCaption?: string;
   imageCaptionUrdu?: string;
   author: Author;
+  /**
+   * "draft" articles are never shown on the site. Missing (articles saved
+   * before drafts existed) means published. See src/lib/publishing.ts.
+   */
+  status?: "draft" | "published";
+  /** When the article is (or will be) published. In the future = scheduled. */
   publishedAt: string;
   updatedAt?: string;
   featured?: boolean;

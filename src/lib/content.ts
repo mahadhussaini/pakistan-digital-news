@@ -1,4 +1,5 @@
-import { revalidateTag, unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache, unstable_noStore as noStore } from "next/cache";
+import { isPublic } from "@/lib/publishing";
 import { getStoredArticles, getStoredVideos } from "@/lib/storage";
 import { categoriesData } from "@/config/site";
 import { NewsArticle, CategoryInfo, VideoItem } from "@/types/news";
@@ -41,13 +42,35 @@ export function newestFirst<T extends { publishedAt: string }>(items: T[]): T[] 
   return [...items].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 }
 
+/**
+ * Articles readers can see now: no drafts, and no scheduled articles whose time
+ * has not come. Newest first.
+ *
+ * Which articles are live depends on the current time, so pages that use this
+ * must not be cached whole: noStore() makes them render on each visit (the
+ * article data itself still comes from the cache above). Otherwise a page
+ * cached before a scheduled time would keep hiding the article.
+ */
 export async function getAllArticles(): Promise<NewsArticle[]> {
-  return newestFirst(await readArticles());
+  noStore();
+  const now = Date.now();
+  return newestFirst((await readArticles()).filter((a) => isPublic(a, now)));
 }
 
+const sameSlug = (slug: string) => (a: NewsArticle) => a.slug.toLowerCase() === slug.toLowerCase();
+
+/** A live article by its slug. */
 export async function getArticleBySlug(slug: string): Promise<NewsArticle | null> {
-  const articles = await readArticles();
-  return articles.find((a) => a.slug.toLowerCase() === slug.toLowerCase()) || null;
+  return (await getAllArticles()).find(sameSlug(slug)) || null;
+}
+
+/**
+ * Any article by its slug, including drafts and scheduled ones, for the admin
+ * preview. Callers must check that the visitor is a signed-in admin.
+ */
+export async function getArticleForPreview(slug: string): Promise<NewsArticle | null> {
+  noStore();
+  return (await readArticles()).find(sameSlug(slug)) || null;
 }
 
 export async function getLatestArticles(limit = 8): Promise<NewsArticle[]> {

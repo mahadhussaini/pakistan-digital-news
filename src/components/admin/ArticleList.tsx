@@ -9,7 +9,8 @@ import { StatusNotice } from "@/components/admin/StatusNotice";
 import { categoriesData } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { localePath, pick } from "@/lib/i18n";
-import { formatDate } from "@/lib/utils";
+import { publishState, type PublishState } from "@/lib/publishing";
+import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import type { NewsArticle } from "@/types/news";
 
 interface ArticleListProps {
@@ -17,11 +18,30 @@ interface ArticleListProps {
   status?: "created" | "updated";
 }
 
+/** "Draft" or "Scheduled · <time>" under an article's title. Live articles show nothing. */
+function StatusBadge({ article }: { article: NewsArticle }) {
+  const { language, t } = useLanguage();
+  const state = publishState(article);
+  if (state === "published") return null;
+
+  return (
+    <span
+      className={cn(
+        "mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-medium",
+        state === "draft" ? "bg-slate-100 text-slate-700" : "bg-amber-50 text-amber-800"
+      )}
+    >
+      {state === "draft" ? t.adminStatusDraft : `${t.adminStatusScheduled} · ${formatDateTime(article.publishedAt, language)}`}
+    </span>
+  );
+}
+
 export function ArticleList({ initialArticles, status }: ArticleListProps) {
   const { language, t } = useLanguage();
   const [articles, setArticles] = useState(initialArticles);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [state, setState] = useState<PublishState | "">("");
   const [notice, setNotice] = useState<string | null>(
     status === "created" ? t.adminCreated : status === "updated" ? t.adminUpdated : null
   );
@@ -33,6 +53,7 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
   const q = query.trim().toLowerCase();
   const visible = articles.filter((a) => {
     if (category && a.categorySlug !== category) return false;
+    if (state && publishState(a) !== state) return false;
     if (!q) return true;
     return [a.title, a.titleUrdu, a.author.name, a.author.nameUrdu].some((s) => s?.toLowerCase().includes(q));
   });
@@ -104,6 +125,17 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
             </option>
           ))}
         </select>
+        <select
+          value={state}
+          onChange={(e) => setState(e.target.value as PublishState | "")}
+          aria-label={t.adminStatusAll}
+          className="input w-auto"
+        >
+          <option value="">{t.adminStatusAll}</option>
+          <option value="published">{t.adminStatusPublished}</option>
+          <option value="scheduled">{t.adminStatusScheduled}</option>
+          <option value="draft">{t.adminStatusDraft}</option>
+        </select>
       </div>
 
       <div className="card overflow-x-auto">
@@ -131,9 +163,12 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
                       <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded bg-slate-100">
                         {a.image && <RemoteImage src={a.image} alt="" fill sizes="56px" className="object-cover" />}
                       </div>
-                      <span className="line-clamp-2 min-w-[12rem] font-medium text-slate-900">
-                        {pick(language, a.titleUrdu, a.title)}
-                      </span>
+                      <div className="min-w-[12rem]">
+                        <span className="line-clamp-2 font-medium text-slate-900">
+                          {pick(language, a.titleUrdu, a.title)}
+                        </span>
+                        <StatusBadge article={a} />
+                      </div>
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">
@@ -147,8 +182,8 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-ghost p-2"
-                        title={t.adminView}
-                        aria-label={t.adminView}
+                        title={publishState(a) === "published" ? t.adminView : t.adminPreview}
+                        aria-label={publishState(a) === "published" ? t.adminView : t.adminPreview}
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>

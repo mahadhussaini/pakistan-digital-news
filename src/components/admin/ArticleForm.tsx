@@ -3,15 +3,30 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Save } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CalendarClock, FileText, Loader2, Save, Send } from "lucide-react";
 import { categoriesData } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
 import { blocksToText } from "@/lib/article-body";
-import type { ArticleFormInput } from "@/lib/article-input";
+import type { ArticleFormInput, PublishMode } from "@/lib/article-input";
+import { publishState, toPakistanInput } from "@/lib/publishing";
+import { cn } from "@/lib/utils";
 import type { NewsArticle } from "@/types/news";
 
 interface ArticleFormProps {
   article?: NewsArticle;
+}
+
+/** The publishing option an article starts with in the form. */
+function initialPublishing(article?: NewsArticle): Pick<ArticleFormInput, "publishMode" | "publishAt"> {
+  if (!article) return { publishMode: "now", publishAt: "" };
+  switch (publishState(article)) {
+    case "draft":
+      return { publishMode: "draft", publishAt: "" };
+    case "scheduled":
+      return { publishMode: "schedule", publishAt: toPakistanInput(article.publishedAt) };
+    case "published":
+      return { publishMode: "now", publishAt: "" };
+  }
 }
 
 function initialValues(article?: NewsArticle): ArticleFormInput {
@@ -27,9 +42,11 @@ function initialValues(article?: NewsArticle): ArticleFormInput {
       image: "",
       authorNameUrdu: "",
       authorName: "",
+      ...initialPublishing(),
     };
   }
   return {
+    ...initialPublishing(article),
     titleUrdu: article.titleUrdu,
     title: article.title,
     excerptUrdu: article.excerptUrdu,
@@ -48,6 +65,8 @@ export function ArticleForm({ article }: ArticleFormProps) {
   const router = useRouter();
   const { language, t, dir } = useLanguage();
   const isEdit = Boolean(article);
+  // Whether the article was already live when the form opened ("now" then keeps it live as it is).
+  const [wasLive] = useState(() => !!article && publishState(article) === "published");
 
   const [values, setValues] = useState<ArticleFormInput>(() => initialValues(article));
   const [saving, setSaving] = useState(false);
@@ -82,6 +101,21 @@ export function ArticleForm({ article }: ArticleFormProps) {
   };
 
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
+
+  const saveLabel =
+    values.publishMode === "draft"
+      ? t.adminSaveDraft
+      : values.publishMode === "schedule"
+        ? t.adminSchedule
+        : wasLive
+          ? t.adminSave
+          : t.adminPublish;
+
+  const publishOptions: { mode: PublishMode; label: string; icon: typeof Send }[] = [
+    { mode: "now", label: wasLive ? t.adminPublishKeep : t.adminPublishNow, icon: Send },
+    { mode: "schedule", label: t.adminPublishSchedule, icon: CalendarClock },
+    { mode: "draft", label: t.adminPublishDraft, icon: FileText },
+  ];
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
@@ -143,6 +177,54 @@ export function ArticleForm({ article }: ArticleFormProps) {
         )}
       </fieldset>
 
+      {/* Publishing */}
+      <fieldset className="card space-y-4 p-6">
+        <legend className="sr-only">{t.adminSectionPublishing}</legend>
+        <h2 className="text-lg font-semibold text-slate-900">{t.adminSectionPublishing}</h2>
+
+        <div className="grid gap-2 sm:grid-cols-3">
+          {publishOptions.map(({ mode, label, icon: Icon }) => (
+            <label
+              key={mode}
+              className={cn(
+                "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600 has-[:focus-visible]:ring-offset-1",
+                values.publishMode === mode
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                  : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              )}
+            >
+              <input
+                type="radio"
+                name="publishMode"
+                value={mode}
+                checked={values.publishMode === mode}
+                onChange={() => setValues((v) => ({ ...v, publishMode: mode }))}
+                className="sr-only"
+              />
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {label}
+            </label>
+          ))}
+        </div>
+
+        {values.publishMode === "schedule" && (
+          <div className="max-w-xs">
+            <label htmlFor="publishAt" className="label">{t.adminPublishAt}</label>
+            <input
+              id="publishAt"
+              type="datetime-local"
+              required
+              dir="ltr"
+              value={values.publishAt}
+              onChange={set("publishAt")}
+              aria-describedby="publishAt-hint"
+              className="input"
+            />
+            <p id="publishAt-hint" className="mt-1.5 text-xs text-slate-500">{t.adminPublishAtHint}</p>
+          </div>
+        )}
+      </fieldset>
+
       <LanguageSection
         lang="ur"
         heading={t.adminSectionUrdu}
@@ -164,7 +246,7 @@ export function ArticleForm({ article }: ArticleFormProps) {
         </Link>
         <button type="submit" disabled={saving} className="btn-primary min-w-[8rem]">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {saving ? t.adminSaving : t.adminSave}
+          {saving ? t.adminSaving : saveLabel}
         </button>
       </div>
     </form>

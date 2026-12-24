@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getStoredArticles, updateStoredArticle, deleteStoredArticle } from "@/lib/storage";
-import { parseArticleInput } from "@/lib/article-input";
+import { parseArticleInput, resolvePublishing } from "@/lib/article-input";
 import { contentChanged } from "@/lib/content";
 
 interface Params {
@@ -33,6 +33,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
     const updated = await updateStoredArticle(params.id, {
       ...parsed.fields,
+      ...resolvePublishing(parsed.publish, existing),
       author: { ...existing.author, name: parsed.authorName, nameUrdu: parsed.authorNameUrdu },
     });
     if (!updated) return notFound();

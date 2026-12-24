@@ -6,18 +6,36 @@ import { ArticleShare } from "@/components/article/ArticleShare";
 import { NewsCard } from "@/components/news/NewsCard";
 import { siteConfig } from "@/config/site";
 import { bodyForLanguage } from "@/lib/article-body";
-import { getArticleBySlug, getRelatedArticles } from "@/lib/content";
+import { getAdminSession } from "@/lib/auth";
+import { getArticleBySlug, getArticleForPreview, getRelatedArticles } from "@/lib/content";
 import { getDictionary, localePath, pick } from "@/lib/i18n";
 import { languageAlternates, pageLanguage } from "@/lib/language";
-import { formatDate } from "@/lib/utils";
+import { publishState } from "@/lib/publishing";
+import { formatDate, formatDateTime } from "@/lib/utils";
+import type { NewsArticle } from "@/types/news";
 
 interface ArticlePageProps {
   params: { lang: string; slug: string };
 }
 
+/**
+ * The article to show: a live one for everybody, or a draft or scheduled one
+ * as a preview for a signed-in admin. Null means "page not found".
+ */
+async function loadArticle(slug: string): Promise<{ article: NewsArticle; preview: boolean } | null> {
+  const live = await getArticleBySlug(slug);
+  if (live) return { article: live, preview: false };
+
+  // Only check the admin session for articles that are not live, so normal visits stay cheap.
+  const unpublished = await getArticleForPreview(slug);
+  if (unpublished && (await getAdminSession())) return { article: unpublished, preview: true };
+  return null;
+}
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
-  const article = await getArticleBySlug(params.slug);
-  if (!article) return {};
+  const found = await loadArticle(params.slug);
+  if (!found) return {};
+  const { article, preview } = found;
 
   const lang = pageLanguage(params);
   const title = pick(lang, article.titleUrdu, article.title);
@@ -26,6 +44,8 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   return {
     title,
     description,
+    // A preview must never be indexed or shared as if it were live.
+    ...(preview ? { robots: { index: false, follow: false } } : {}),
     alternates: languageAlternates(lang, `/news/${article.slug}`),
     openGraph: {
       type: "article",
@@ -40,8 +60,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-  const article = await getArticleBySlug(params.slug);
-  if (!article) notFound();
+  const found = await loadArticle(params.slug);
+  if (!found) notFound();
+  const { article, preview } = found;
 
   const lang = pageLanguage(params);
   const t = getDictionary(lang);
@@ -72,6 +93,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
 
       <article className="mx-auto max-w-3xl">
+        {preview && (
+          <p role="status" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span className="font-semibold">
+              {publishState(article) === "draft"
+                ? t.previewDraft
+                : `${t.previewScheduled} ${formatDateTime(article.publishedAt, lang)}`}
+            </span>{" "}
+            {t.previewAdminOnly}
+          </p>
+        )}
+
         <Link
           href={localePath(lang, `/category/${article.categorySlug}`)}
           className="text-sm font-semibold text-emerald-700 hover:underline"

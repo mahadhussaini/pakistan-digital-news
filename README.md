@@ -43,14 +43,21 @@ The admin panel does two things: manage articles and manage videos. There is no 
 | **Update** – edit an article | `/admin/articles/[id]/edit` |
 | **Delete** – with a confirmation dialog | Delete button in the list |
 
-The article form has three short sections:
+The article form has four short sections:
 1. **Basics:** category, image link, author name.
-2. **Urdu:** title (required), summary, full article.
-3. **English (optional):** title, summary, full article.
+2. **Publishing:** publish now, schedule for later, or keep as a draft.
+3. **Urdu:** title (required), summary, full article.
+4. **English (optional):** title, summary, full article.
 
 The full article is plain text. Leave a blank line between paragraphs, start a line with `## ` for a subheading or `> ` for a quote (end a quote with `> — Name` for attribution). An image can be added with `![caption](https://…)`.
 
-Saved changes go live on the website right away.
+**Publishing:**
+- **Publish now** puts the article on the site straight away. Editing an article that is already live keeps its original date.
+- **Schedule for later** takes a date and time in Pakistan time. The article appears on the site by itself at that time; nothing needs to be running for it.
+- **Draft** keeps the article off the site (home page, categories, search, sitemap). Publishing it later dates it from that moment.
+- The article list shows a **Draft** or **Scheduled** label and can be filtered by status. Its view button opens a **preview** of drafts and scheduled articles, which only signed-in admins can see (everyone else gets "page not found", and search engines are told not to index it).
+
+Changes to live articles go on the website right away. Videos are always published immediately.
 
 **Videos** work the same way at `/admin/videos` (list and search, add, edit, delete with confirmation). Paste the link of any YouTube video or live stream (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/live/…`), then add an Urdu title (required) and optionally an English title and descriptions. The form shows the video's still image as soon as the link is recognised. Only YouTube is supported.
 
