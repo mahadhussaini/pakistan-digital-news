@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, FileText, Languages, LogOut, PlayCircle } from "lucide-react";
+import { ExternalLink, FileText, Languages, LogOut, MonitorX, PlayCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import LogoMark from "@/components/layout/LogoMark";
@@ -12,8 +12,9 @@ export function AdminHeader() {
   const router = useRouter();
   const { t, toggleLanguage } = useLanguage();
 
-  const logout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" }).catch(() => undefined);
+  const logout = async (everywhere = false) => {
+    if (everywhere && !window.confirm(t.adminLogoutEverywhereConfirm)) return;
+    await fetch(`/api/admin/logout${everywhere ? "?everywhere=1" : ""}`, { method: "POST" }).catch(() => undefined);
     router.push("/admin/login");
     router.refresh();
   };
@@ -62,9 +63,19 @@ export function AdminHeader() {
             <ExternalLink className="h-4 w-4" />
             <span className="hidden sm:inline">{t.adminViewSite}</span>
           </a>
-          <button type="button" onClick={logout} className="btn-ghost px-3 py-1.5">
+          <button type="button" onClick={() => logout()} className="btn-ghost px-3 py-1.5">
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">{t.adminLogout}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => logout(true)}
+            className="btn-ghost px-3 py-1.5"
+            title={t.adminLogoutEverywhere}
+            aria-label={t.adminLogoutEverywhere}
+          >
+            <MonitorX className="h-4 w-4" />
+            <span className="hidden lg:inline">{t.adminLogoutEverywhere}</span>
           </button>
         </div>
       </div>

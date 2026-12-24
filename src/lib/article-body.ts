@@ -6,7 +6,13 @@ export type RenderBlock =
   | { type: "quote"; text: string; attribution?: string }
   | { type: "image"; src: string; alt: string; caption?: string };
 
+/** Only HTTPS links can be shown; anything else would make the image component throw and break the page. */
+export const isHttpsUrl = (src: string) => /^https:\/\/\S+$/i.test(src);
+
 function resolve(block: ArticleBlock, lang: Language): RenderBlock | null {
+  // Skip images with unusable links saved before links were checked.
+  if (block.type === "image" && !isHttpsUrl(block.src)) return null;
+
   // Blocks from the editor belong to exactly one language.
   if (block.lang) {
     if (block.lang !== lang) return null;

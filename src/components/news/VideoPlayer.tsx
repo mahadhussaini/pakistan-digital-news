@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/RemoteImage";
 import { Play } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { youTubeEmbedUrl, youTubeThumbnail } from "@/lib/youtube";
@@ -27,7 +27,7 @@ export function VideoPlayer({ youtubeId, title }: { youtubeId: string; title: st
         />
       ) : (
         <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full" aria-label={`${t.playVideo}: ${title}`}>
-          <Image
+          <RemoteImage
             src={youTubeThumbnail(youtubeId)}
             alt=""
             fill

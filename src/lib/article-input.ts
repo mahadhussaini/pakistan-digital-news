@@ -1,5 +1,5 @@
 import { categoriesData } from "@/config/site";
-import { textToBlocks } from "@/lib/article-body";
+import { isHttpsUrl, textToBlocks } from "@/lib/article-body";
 import type { NewsArticle } from "@/types/news";
 
 /** What the admin form sends for both create and update. */
@@ -53,8 +53,17 @@ export function parseArticleInput(raw: unknown): ParseResult {
 
   // The image is optional; there is no placeholder when it is left empty.
   const image = str(body.image);
-  if (image && !/^https:\/\/\S+$/i.test(image)) {
+  if (image && !isHttpsUrl(image)) {
     return { ok: false, message: "Image link must start with https:// / تصویر کا لنک https:// سے شروع ہونا چاہیے" };
+  }
+
+  const content = [...textToBlocks(str(body.bodyUrdu), "ur"), ...textToBlocks(str(body.bodyEnglish), "en")];
+  const badImage = content.find((block) => block.type === "image" && !isHttpsUrl(block.src));
+  if (badImage && badImage.type === "image") {
+    return {
+      ok: false,
+      message: `Image links in the article text must start with https:// (${badImage.src}) / خبر کے متن میں تصویر کا لنک https:// سے شروع ہونا چاہیے`,
+    };
   }
 
   const excerptUrdu = str(body.excerptUrdu);
@@ -76,7 +85,7 @@ export function parseArticleInput(raw: unknown): ParseResult {
       categorySlug: category.slug,
       image,
       imageAlt: title || titleUrdu,
-      content: [...textToBlocks(str(body.bodyUrdu), "ur"), ...textToBlocks(str(body.bodyEnglish), "en")],
+      content,
     },
   };
 }

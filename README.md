@@ -57,6 +57,10 @@ Saved changes go live on the website right away.
 
 **Sign in:** there is no built-in admin account. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (a long random string, e.g. from `openssl rand -hex 32`) in `.env.local` (see `.env.example`), then restart the server. Until all three are set, the login page explains this and nobody can sign in. Changing the secret or the email signs everyone out.
 
+Sessions are stored on the server (in Upstash Redis on Vercel, in memory locally, so a dev-server restart signs you out). **Log out** ends the session for real, and **Log out everywhere** in the admin header ends every session on every device. After 5 wrong passwords from one IP address within 15 minutes, further attempts from it are refused until the window passes.
+
+**Images:** pictures are only resized and compressed by the server for hosts listed in `IMAGE_HOSTS` (plus YouTube thumbnails). Images from any other HTTPS site are still shown, loaded directly from that site. All image links, including `![caption](…)` in the article text, must start with `https://`.
+
 ---
 
 ## 🛠️ Technology Stack

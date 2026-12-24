@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleShare } from "@/components/article/ArticleShare";
@@ -93,7 +93,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         {article.image && (
           <figure className="mt-6">
             <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
-              <Image
+              <RemoteImage
                 src={article.image}
                 alt={article.imageAlt || title}
                 fill
@@ -128,7 +128,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 return (
                   <figure key={i}>
                     <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
-                      <Image
+                      <RemoteImage
                         src={block.src}
                         alt={block.alt || block.caption || ""}
                         fill

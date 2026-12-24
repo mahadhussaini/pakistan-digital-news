@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import type { Language, NewsArticle } from "@/types/news";
 import { pick } from "@/lib/i18n";
@@ -24,7 +24,7 @@ export function NewsCard({ article, lang, variant = "default", priority = false 
       <Link href={href} className="group flex gap-3 py-3">
         {article.image && (
           <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-            <Image src={article.image} alt="" fill sizes="80px" className="object-cover" />
+            <RemoteImage src={article.image} alt="" fill sizes="80px" className="object-cover" />
           </div>
         )}
         <div className="min-w-0">
@@ -41,7 +41,7 @@ export function NewsCard({ article, lang, variant = "default", priority = false 
     <Link href={href} className="group card flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
       {article.image && (
         <div className={`relative w-full bg-slate-100 ${lead ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
-          <Image
+          <RemoteImage
             src={article.image}
             alt={article.imageAlt || title}
             fill

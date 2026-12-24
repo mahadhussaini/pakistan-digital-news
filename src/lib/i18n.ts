@@ -86,6 +86,9 @@ const ur = {
   adminSignIn: "لاگ اِن کریں",
   adminSigningIn: "لاگ اِن ہو رہا ہے…",
   adminLoginError: "ای میل یا پاس ورڈ درست نہیں۔",
+  adminTooManyAttempts: "بہت زیادہ ناکام کوششیں۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+  adminLogoutEverywhere: "ہر جگہ سے لاگ آؤٹ",
+  adminLogoutEverywhereConfirm: "تمام آلات (بشمول اس آلے) سے لاگ آؤٹ کریں؟",
   adminNetworkError: "نیٹ ورک کا مسئلہ۔ دوبارہ کوشش کریں۔",
   adminNotConfigured:
     "ایڈمن لاگ اِن ابھی سیٹ نہیں کیا گیا۔ ‎.env.local‎ میں ADMIN_EMAIL، ADMIN_PASSWORD اور ADMIN_SESSION_SECRET درج کر کے سرور دوبارہ چلائیں۔",
@@ -224,6 +227,9 @@ const en: Dictionary = {
   adminSignIn: "Log in",
   adminSigningIn: "Logging in…",
   adminLoginError: "Incorrect email or password.",
+  adminTooManyAttempts: "Too many failed attempts. Please try again later.",
+  adminLogoutEverywhere: "Log out everywhere",
+  adminLogoutEverywhereConfirm: "Log out on all devices, including this one?",
   adminNetworkError: "Network problem. Please try again.",
   adminNotConfigured:
     "Admin login is not set up yet. Add ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET to .env.local, then restart the server.",

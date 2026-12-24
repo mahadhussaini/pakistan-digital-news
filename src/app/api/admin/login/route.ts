@@ -3,9 +3,10 @@ import {
   ADMIN_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
   checkAdminCredentials,
-  generateSessionToken,
+  createSession,
   getAdminConfig,
 } from "@/lib/auth";
+import { clientIp, getLoginLimiter } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   const config = getAdminConfig();
@@ -17,6 +18,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const limiter = getLoginLimiter();
+  const ip = clientIp(request);
+  const retryAfter = await limiter.retryAfter(ip);
+  if (retryAfter > 0) {
+    return NextResponse.json(
+      { success: false, code: "too_many_attempts", message: "Too many failed attempts. Try again later." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    );
+  }
+
   let body: { email?: unknown; password?: unknown };
   try {
     body = await request.json();
@@ -25,13 +36,24 @@ export async function POST(request: NextRequest) {
   }
 
   if (!checkAdminCredentials(config, body.email, body.password)) {
+    await limiter.recordFailure(ip);
     return NextResponse.json({ success: false, message: "Invalid email or password" }, { status: 401 });
+  }
+
+  await limiter.reset(ip);
+
+  let token: string;
+  try {
+    token = await createSession(config);
+  } catch (error) {
+    console.error("Error creating admin session:", error);
+    return NextResponse.json({ success: false, message: (error as Error).message }, { status: 500 });
   }
 
   const response = NextResponse.json({ success: true });
   response.cookies.set({
     name: ADMIN_COOKIE_NAME,
-    value: generateSessionToken(config),
+    value: token,
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

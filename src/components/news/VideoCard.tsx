@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { pick } from "@/lib/i18n";
@@ -13,7 +13,7 @@ export function VideoCard({ video, lang }: { video: VideoItem; lang: Language })
   return (
     <Link href={`/videos/${video.id}`} className="group card flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
       <div className="relative aspect-video w-full bg-slate-900">
-        <Image
+        <RemoteImage
           src={youTubeThumbnail(video.youtubeId)}
           alt=""
           fill

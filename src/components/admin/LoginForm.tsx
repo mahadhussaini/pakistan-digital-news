@@ -25,7 +25,15 @@ export function LoginForm({ configured }: { configured: boolean }) {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
-        setError(res.status === 503 ? t.adminNotConfigured : t.adminLoginError);
+        setError(
+          res.status === 503
+            ? t.adminNotConfigured
+            : res.status === 429
+              ? t.adminTooManyAttempts
+              : res.status === 401
+                ? t.adminLoginError
+                : t.adminNetworkError
+        );
         return;
       }
       router.push("/admin/articles");

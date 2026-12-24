@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { RemoteImage } from "@/components/RemoteImage";
 import Link from "next/link";
 import { ExternalLink, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
@@ -129,7 +129,7 @@ export function ArticleList({ initialArticles, status }: ArticleListProps) {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded bg-slate-100">
-                        {a.image && <Image src={a.image} alt="" fill sizes="56px" className="object-cover" />}
+                        {a.image && <RemoteImage src={a.image} alt="" fill sizes="56px" className="object-cover" />}
                       </div>
                       <span className="line-clamp-2 min-w-[12rem] font-medium text-slate-900">
                         {pick(language, a.titleUrdu, a.title)}
